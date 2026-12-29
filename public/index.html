@@ -1,0 +1,2455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AZPA Studio — Staff Connect Portal</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --surface: #ffffff; --surface-2: #f7fafc; --line: #d9e5ef;
+      --text: #17324a; --muted: #60788d; --primary: #1f6fb2; --primary-dark: #165a91;
+      --good: #1f9d63; --warn: #d08a1f; --bad: #d95f5f; --shadow: 0 8px 24px rgba(23,50,74,.08);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: linear-gradient(180deg,#eef4f9 0%,var(--bg) 100%); color: var(--text); }
+    .app { max-width: 1400px; margin: 0 auto; padding: 18px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 18px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:16px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,var(--primary),#34a3a3); color:#fff; display:grid; place-items:center; font-weight:800; letter-spacing:.5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+    .brand h1 { margin:0; font-size:22px; line-height:1.1; }
+    .brand p { margin:2px 0 0; color:var(--muted); font-size:12px; }
+    .top-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .pill { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); background:var(--surface-2); color:var(--muted); padding:6px 10px; border-radius:999px; font-size:12px; white-space:nowrap; }
+    .pill.good { color:#13724a; background:#edf9f2; border-color:#caead8; }
+    .pill.warn { color:#9a6200; background:#fff8e8; border-color:#f1dea8; }
+    .btn { border:1px solid #c9d8e6; background:#fff; color:var(--text); padding:9px 12px; border-radius:10px; cursor:pointer; font-size:13px; font-weight:600; }
+    .btn:hover { background:#f7fbff; }
+    .btn.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .btn.primary:hover { background:var(--primary-dark); }
+    .btn.good { background:#edf9f2; color:#13724a; border-color:#caead8; }
+    .btn.danger { background:#fff5f5; color:#b63f3f; border-color:#f0cccc; }
+    .btn.small { padding:6px 10px; font-size:12px; }
+    .btn.tiny { padding:3px 8px; font-size:11px; border-radius:7px; }
+    .btn:disabled { opacity:.6; cursor:not-allowed; }
+    .layout { display:grid; grid-template-columns:250px minmax(0,1fr); gap:16px; align-items:start; }
+    .sidebar { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; }
+    .nav-group { margin-bottom:12px; }
+    .nav-label { font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin:8px 8px 6px; }
+    .nav-btn { width:100%; text-align:left; border:1px solid transparent; background:transparent; color:var(--text); padding:10px; border-radius:10px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13.5px; margin-bottom:2px; }
+    .nav-btn:hover { background:#f4f8fc; }
+    .nav-btn.active { background:#eaf4fd; border-color:#cfe3f5; color:#0f5490; font-weight:700; }
+    .badge { min-width:22px; padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; text-align:center; background:#eef3f8; color:#577189; border:1px solid #dbe7f2; }
+    .badge.alert { background:#e8f3ff; color:#1f5f99; border-color:#c9e2f8; }
+    .main { min-width:0; }
+    .page { display:none; } .page.active { display:block; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+    .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; margin-bottom:16px; }
+    .card-h { padding:14px 16px; border-bottom:1px solid #e6eef5; display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+    .card-h h2, .card-h h3 { margin:0; font-size:17px; }
+    .card-h p { margin:4px 0 0; color:var(--muted); font-size:12px; }
+    .card-b { padding:16px; }
+    .muted { color:var(--muted); } .small { font-size:12px; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px; }
+    .progress-wrap { height:10px; background:#e8eff5; border-radius:999px; overflow:hidden; }
+    .progress-bar { height:100%; background:linear-gradient(90deg,var(--primary),var(--good)); transition:width .2s ease; }
+    .check-item { display:flex; align-items:flex-start; gap:12px; padding:12px; border:1px solid #e3edf5; border-radius:12px; background:#fcfeff; cursor:pointer; }
+    .check-item.done { background:#f2fbf6; border-color:#caead8; }
+    .check-item input { width:20px; height:20px; margin-top:2px; accent-color:var(--primary); }
+    .stat { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; box-shadow:var(--shadow); }
+    .stat .label { color:var(--muted); font-size:12px; margin-bottom:6px; } .stat .value { font-size:28px; font-weight:800; line-height:1; }
+    .stat .note { margin-top:8px; font-size:12px; color:var(--muted); }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .field { display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
+    .field.full { grid-column:1 / -1; }
+    label { font-size:12px; font-weight:700; color:#38526a; }
+    input, select, textarea { width:100%; padding:10px 11px; border-radius:10px; border:1px solid #cfdce8; background:#fff; color:var(--text); font:inherit; font-size:14px; }
+    textarea { min-height:80px; resize:vertical; }
+    input:focus, select:focus, textarea:focus { outline:2px solid #d8eaf8; border-color:#8eb7da; }
+    .help { font-size:12px; color:var(--muted); margin-top:4px; } .error { color:#b63f3f; font-size:13px; margin-top:8px; min-height:18px; } .success { color:#13724a; font-size:13px; margin-top:8px; min-height:18px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; } th, td { text-align:left; padding:10px; border-bottom:1px solid #e8eff5; vertical-align:top; }
+    th { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; background:#fbfdff; }
+    .status { display:inline-flex; align-items:center; padding:4px 8px; border-radius:999px; font-size:11px; font-weight:700; border:1px solid #e1eaf2; background:#f5f8fb; color:#536b80; white-space:nowrap; }
+    .s-open { background:#eef6ff; color:#1f5f99; border-color:#d6e8f8; } .s-done { background:#edf9f2; color:#13724a; border-color:#caead8; } .s-warn { background:#fff8e8; color:#9a6200; border-color:#f1dea8; } .s-bad { background:#fff5f5; color:#b63f3f; border-color:#f0cccc; }
+    .list { display:flex; flex-direction:column; gap:10px; }
+    .list-item { border:1px solid #e3edf5; border-radius:12px; padding:12px; background:#fcfeff; }
+    .list-item h4 { margin:0 0 4px; font-size:14px; } .list-item p { margin:0; color:var(--muted); font-size:13px; line-height:1.45; }
+    .row { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+    .actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .hero { padding:28px 20px; text-align:center; background:linear-gradient(180deg,#f8fbff,#f2f8fd); border-bottom:1px solid #e6eef5; }
+    .hero h2 { margin:0; font-size:32px; letter-spacing:.2px; } .hero p { margin:8px auto 0; color:var(--muted); max-width:800px; line-height:1.5; }
+    .profile-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; padding:20px; }
+    .profile-card { border:1px solid #dbe8f3; background:linear-gradient(180deg,#ffffff,#f7fbff); border-radius:16px; padding:18px; cursor:pointer; transition:transform .08s ease, box-shadow .12s ease, border-color .12s ease; min-height:185px; display:flex; flex-direction:column; justify-content:space-between; }
+    .profile-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(31,111,178,.10); border-color:#b9d5ec; }
+    .p-icon { width:50px; height:50px; border-radius:14px; display:grid; place-items:center; font-size:24px; margin-bottom:12px; background:#eaf4fd; }
+    .profile-card h3 { margin:0 0 6px; font-size:17px; } .profile-card p { margin:0; color:var(--muted); font-size:12.5px; line-height:1.45; }
+    .profile-card .go { margin-top:14px; font-size:12px; font-weight:700; color:var(--primary); }
+    .login-wrap { max-width:540px; margin:22px auto; padding:0 10px; }
+    .notice { padding:10px 12px; background:#f6fafd; border:1px solid #e2ebf3; border-radius:10px; color:#4e6579; font-size:13px; line-height:1.45; }
+    .empty { padding:18px; text-align:center; color:var(--muted); font-size:13px; }
+    .divider { height:1px; background:#e8eff5; margin:14px 0; }
+    .hidden { display:none !important; }
+    .filters { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .filters select, .filters input { width:auto; min-width:110px; padding:7px 10px; font-size:13px; }
+    /* Messaging 3-column layout */
+    .msg-layout { display:grid; grid-template-columns:235px minmax(280px,1fr) 300px; gap:14px; align-items:start; }
+    .msg-col-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+    .msg-people-list { max-height:540px; overflow-y:auto; padding:8px; }
+    .dept-head { font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; padding:10px 8px 5px; display:flex; justify-content:space-between; }
+    .person-item { width:100%; text-align:left; border:1px solid transparent; background:transparent; border-radius:10px; padding:8px 9px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; color:var(--text); }
+    .person-item:hover { background:#f2f8fd; }
+    .person-item.active { background:#eaf4fd; border-color:#cfe3f5; font-weight:700; color:#0f5490; }
+    .chat-box { height:360px; overflow-y:auto; padding:12px; background:#f6f9fc; border:1px solid #e5eef6; border-radius:12px; display:flex; flex-direction:column; gap:10px; }
+    .bubble-row { display:flex; }
+    .bubble-row.me { justify-content:flex-end; }
+    .bubble { max-width:82%; background:#fff; border:1px solid #dfeaf4; border-radius:14px; padding:9px 12px; font-size:13.5px; line-height:1.45; box-shadow:0 2px 6px rgba(23,50,74,.04); white-space:pre-wrap; word-break:break-word; }
+    .bubble-row.me .bubble { background:#1f6fb2; color:#fff; border-color:#1f6fb2; }
+    .bubble-meta { font-size:10.5px; opacity:.78; margin-bottom:3px; font-weight:700; }
+    .bubble-task { margin-top:8px; border-radius:9px; padding:8px; background:rgba(255,255,255,.95); color:var(--text); border:1px solid #d6e8f8; font-size:12px; white-space:normal; }
+    .seg-btns { display:flex; gap:6px; margin-bottom:8px; }
+    .seg-btns .btn { flex:1; padding:6px 8px; font-size:12px; }
+    .seg-btns .btn.on { background:#eaf4fd; border-color:#b9d5ec; color:#0f5490; }
+    /* Timetable */
+    .tt-wrap { overflow-x:auto; }
+    .tt-table { min-width:860px; }
+    .tt-table th, .tt-table td { text-align:center; vertical-align:middle; }
+    .tt-cell-box { border-radius:8px; padding:7px 6px; background:#f4f9ff; border:1px solid #dcebf8; font-size:12px; line-height:1.35; }
+    .tt-sub-in { background:#effaf3; border:1px solid #bfe8cf; border-radius:8px; padding:8px; font-size:12px; }
+    .tt-sub-out { background:#fff8eb; border:1px solid #f1dca4; border-radius:8px; padding:8px; font-size:12px; }
+    .tt-in { padding:5px 6px !important; font-size:11.5px !important; margin-bottom:4px; border-radius:7px !important; min-width:72px; }
+    .tt-in:last-child { margin-bottom:0; }
+    .banner { padding:12px 14px; border-radius:12px; margin-bottom:14px; font-size:13px; line-height:1.5; border:1px solid; }
+    .banner.warn { background:#fff8e8; border-color:#f1dca4; color:#7d5200; }
+    .banner.good { background:#effaf3; border-color:#c4ebd2; color:#136b43; }
+    .banner.info { background:#eef6ff; border-color:#d2e7fa; color:#17588f; }
+    .footer-note { margin-top:14px; font-size:12px; color:var(--muted); text-align:center; }
+    #toastWrap { position:fixed; right:16px; bottom:16px; z-index:1200; display:flex; flex-direction:column; gap:8px; max-width:min(360px,92vw); }
+    .toast { background:#17324a; color:#fff; border-radius:12px; padding:11px 14px; font-size:13px; box-shadow:0 10px 26px rgba(15,38,62,.28); border-left:4px solid #38a3f5; }
+    @media (max-width: 1280px) {
+      .profile-grid { grid-template-columns:repeat(3,1fr); }
+      .msg-layout { grid-template-columns:220px minmax(260px,1fr); }
+      .msg-tasks-col { grid-column:1 / -1; }
+    }
+    @media (max-width: 1000px) { .grid-4 { grid-template-columns:repeat(2,1fr); } .grid-2 { grid-template-columns:1fr; } .layout { grid-template-columns:1fr; } .sidebar { position:static; max-height:none; } }
+    @media (max-width: 720px) { .profile-grid { grid-template-columns:1fr; } .msg-layout { grid-template-columns:1fr; } .form-grid { grid-template-columns:1fr; } .topbar { flex-direction:column; align-items:flex-start; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">AZ</div>
+        <div>
+          <h1>AZPA Studio</h1>
+          <p id="topSubtitle">Staff Connect Portal · Messaging, Tasks &amp; Timetables</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="sessionPill">Welcome</span>
+        <button class="btn small hidden" id="homeBtn" onclick="goHome()">Home</button>
+        <button class="btn small hidden" id="logoutBtn" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- LANDING -->
+    <div id="view-landing" class="page active">
+      <div class="card">
+        <div class="hero">
+          <h2>AZPA Studio — Staff Connect</h2>
+          <p>Select your profile to sign in. Message any person in any department, assign and track tasks inside messaging, and view admin-assigned timetables and daily substitutions.</p>
+        </div>
+        <div class="profile-grid" id="profileGrid"></div>
+        <div style="padding:0 20px 20px; display:flex; justify-content:space-between; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div class="muted small">Staff profiles: Security · Teaching Staffs · Non-Teaching Staffs · Receptionists · Transport Incharge.</div>
+          <button class="btn primary" onclick="showAdminLogin()">Admin / ACO / VP / Principal Login</button>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="stat"><div class="label">Cross-department Messaging</div><div class="small" style="font-size:13px; line-height:1.45;">Every staff member and leader can message any person in any department directly.</div></div>
+        <div class="stat"><div class="label">Assign Task in Messaging</div><div class="small" style="font-size:13px; line-height:1.45;">Dedicated task column inside Messages to assign, track and complete tasks.</div></div>
+        <div class="stat"><div class="label">Teacher Timetable</div><div class="small" style="font-size:13px; line-height:1.45;">Admin-assigned primary timetable on each teacher's front page.</div></div>
+        <div class="stat"><div class="label">Daily Substitution</div><div class="small" style="font-size:13px; line-height:1.45;">Admin assigns substitutes for an absent teacher's remaining slots of the day.</div></div>
+      </div>
+      <div class="footer-note">AZPA Studio · Administration section includes Admin, ACO, VP and Principal</div>
+    </div>
+
+    <!-- STAFF LOGIN -->
+    <div id="view-login" class="page">
+      <div class="login-wrap">
+        <div class="card">
+          <div class="card-h">
+            <div>
+              <h2 id="loginTitle">Login</h2>
+              <p id="loginSubtitle">Select your name and enter your credentials.</p>
+            </div>
+            <button class="btn small" onclick="goHome()">Back</button>
+          </div>
+          <div class="card-b">
+            <div class="notice" id="loginNotice" style="margin-bottom:14px;"></div>
+            <form onsubmit="staffLogin(event)">
+              <div class="field">
+                <label for="loginName">Name</label>
+                <select id="loginName" required></select>
+              </div>
+              <div class="field">
+                <label for="loginUserId">User ID</label>
+                <input id="loginUserId" placeholder="Enter your User ID" autocomplete="username" required />
+              </div>
+              <div class="field">
+                <label for="loginPassword">Password</label>
+                <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+              </div>
+              <div id="loginError" class="error"></div>
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <button class="btn primary" type="submit" id="loginBtn">Login</button>
+                <button class="btn" type="button" onclick="goHome()">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN / ACO / VP / PRINCIPAL LOGIN -->
+    <div id="view-admin-login" class="page">
+      <div class="login-wrap">
+        <div class="card">
+          <div class="card-h">
+            <div>
+              <h2>Administration Login</h2>
+              <p>This section is shared by Admin, ACO, VP and Principal.</p>
+            </div>
+            <button class="btn small" onclick="goHome()">Back</button>
+          </div>
+          <div class="card-b">
+            <div class="notice" style="margin-bottom:12px;">Sign in with <b>Admin</b>, <b>ACO</b> (Academic Coordinator), <b>VP</b> (Vice Principal) or <b>Principal</b> credentials. All four access the administration section, primary timetables, substitutions, messages and tasks.</div>
+            <div class="actions" style="margin-bottom:14px;">
+              <span class="small muted">Quick fill:</span>
+              <button type="button" class="btn tiny" onclick="fillAdminCreds('admin','admin123')">Admin</button>
+              <button type="button" class="btn tiny" onclick="fillAdminCreds('aco','aco123')">ACO</button>
+              <button type="button" class="btn tiny" onclick="fillAdminCreds('vp','vp123')">VP</button>
+              <button type="button" class="btn tiny" onclick="fillAdminCreds('principal','principal123')">Principal</button>
+            </div>
+            <form onsubmit="adminLogin(event)">
+              <div class="field">
+                <label for="adminUsername">Username</label>
+                <input id="adminUsername" placeholder="admin / aco / vp / principal" autocomplete="username" required />
+              </div>
+              <div class="field">
+                <label for="adminPassword">Password</label>
+                <input id="adminPassword" type="password" placeholder="Password" autocomplete="current-password" required />
+              </div>
+              <div id="adminLoginError" class="error"></div>
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <button class="btn primary" type="submit">Login to Administration</button>
+                <button class="btn" type="button" onclick="goHome()">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAFF HOME -->
+    <div id="view-staff" class="page">
+      <div class="layout">
+        <aside class="sidebar">
+          <div class="nav-group">
+            <div class="nav-label">My Workspace</div>
+            <button class="nav-btn active" data-staff-tab="timetable" id="navStaffTimetable" onclick="showStaffTab('timetable')"><span>My Timetable</span><span class="badge" id="staffTtBadge">0</span></button>
+            <button class="nav-btn" data-staff-tab="duties" onclick="showStaffTab('duties')"><span>Primary Duties</span><span class="badge" id="staffDutyCount">0</span></button>
+            <button class="nav-btn" data-staff-tab="checklist" onclick="showStaffTab('checklist')"><span>Today's Checklist</span><span class="badge" id="staffCheckBadge">0/0</span></button>
+            <button class="nav-btn" data-staff-tab="messages" onclick="showStaffTab('messages')"><span>Messages</span><span class="badge alert" id="staffMsgBadge">0</span></button>
+            <button class="nav-btn" data-staff-tab="announcements" onclick="showStaffTab('announcements')"><span>Announcements</span><span class="badge" id="staffAnnCount">0</span></button>
+            <button class="nav-btn" data-staff-tab="notes" onclick="showStaffTab('notes')"><span>Notes to Admin</span><span class="badge">Send</span></button>
+            <button class="nav-btn" data-staff-tab="profile" onclick="showStaffTab('profile')"><span>My Profile</span><span class="badge">Info</span></button>
+          </div>
+          <div class="notice small" id="staffSidebarNote">
+            Your User ID and password are provided by admin. Primary duties and timetables are assigned by administration.
+          </div>
+        </aside>
+        <main class="main">
+          <!-- TEACHER TIMETABLE FRONT PAGE -->
+          <div id="staff-tab-timetable" class="staff-tab">
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <h2 id="ttFrontTitle">My Timetable</h2>
+                  <p id="ttFrontSub">Primary timetable assigned by administration, with today's substitutions.</p>
+                </div>
+                <div class="filters">
+                  <input type="date" id="ttViewDate" onchange="loadMyTimetable()" />
+                  <button class="btn small" onclick="setTtToday()">Today</button>
+                  <button class="btn small" onclick="loadMyTimetable()">Refresh</button>
+                </div>
+              </div>
+              <div class="card-b">
+                <div id="ttFrontBanner"></div>
+                <div class="tt-wrap">
+                  <table>
+                    <thead><tr><th style="text-align:left; width:165px;">Period / Time</th><th style="text-align:left;">Primary Timetable (Regular)</th><th style="text-align:left;">Today's Schedule &amp; Substitution</th></tr></thead>
+                    <tbody id="ttDayBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <h3>Primary (Regular) Weekly Timetable</h3>
+                  <p>Assigned by Admin / ACO / VP / Principal. Updates appear here automatically.</p>
+                </div>
+                <span class="pill good">Admin-assigned</span>
+              </div>
+              <div class="card-b tt-wrap" id="ttWeeklyGrid"></div>
+            </div>
+          </div>
+
+          <!-- PRIMARY DUTIES -->
+          <div id="staff-tab-duties" class="staff-tab hidden">
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <h2 id="staffWelcome">Welcome</h2>
+                  <p id="staffRoleLine">Your primary duties are listed below.</p>
+                </div>
+                <div class="actions">
+                  <span class="pill good" id="staffProfilePill"></span>
+                  <button class="btn small hidden" id="goTtBtn" onclick="showStaffTab('timetable')">Open My Timetable</button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <h3>Primary Duties</h3>
+                  <p>These are the duties assigned to your profile by administration.</p>
+                </div>
+                <button class="btn small" onclick="loadStaffHome()">Refresh</button>
+              </div>
+              <div class="card-b">
+                <div id="staffDutyList" class="list"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <h3>Tasks assigned to me (from Messages)</h3>
+                  <p>Tasks given to you by colleagues or leadership inside Messaging.</p>
+                </div>
+                <button class="btn small" onclick="showStaffTab('messages')">Open Messages</button>
+              </div>
+              <div class="card-b">
+                <div id="staffHomeTasksList" class="list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CHECKLIST -->
+          <div id="staff-tab-checklist" class="staff-tab hidden">
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <h3>Today's Duty Checklist</h3>
+                  <p id="checkDateLine">Mark duties as completed for today.</p>
+                </div>
+                <span class="pill good" id="checkProgressPill">0% complete</span>
+              </div>
+              <div class="card-b">
+                <div class="progress-wrap" style="margin-bottom:14px;"><div class="progress-bar" id="checkProgressBar" style="width:0%"></div></div>
+                <div id="checkList" class="list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MESSAGES -->
+          <div id="staff-tab-messages" class="staff-tab hidden">
+            <div id="staffMessagesMount"></div>
+          </div>
+
+          <!-- ANNOUNCEMENTS -->
+          <div id="staff-tab-announcements" class="staff-tab hidden">
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <h3>Announcements &amp; Office Notices</h3>
+                  <p>Updates from Admin, ACO Office, VP Office and Principal Office.</p>
+                </div>
+                <button class="btn small" onclick="loadStaffHome()">Refresh</button>
+              </div>
+              <div class="card-b">
+                <div id="staffAnnList" class="list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOTES -->
+          <div id="staff-tab-notes" class="staff-tab hidden">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-h">
+                  <div><h3>Send a note to Admin</h3><p>Report an issue, handover detail, or request support. (For person-to-person chat, use Messages.)</p></div>
+                </div>
+                <div class="card-b">
+                  <form onsubmit="sendStaffNote(event)">
+                    <div class="field">
+                      <label>Your note</label>
+                      <textarea id="staffNoteText" placeholder="Write clearly what needs attention..." required></textarea>
+                    </div>
+                    <div id="noteMsg" class="success"></div>
+                    <button class="btn primary" type="submit">Send to Admin</button>
+                  </form>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-h">
+                  <div><h3>My recent notes</h3><p>Track what admin has resolved.</p></div>
+                </div>
+                <div class="card-b">
+                  <div id="myNotesList" class="list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PROFILE -->
+          <div id="staff-tab-profile" class="staff-tab hidden">
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <h3>My Profile</h3>
+                  <p>Your account details (managed by admin).</p>
+                </div>
+              </div>
+              <div class="card-b">
+                <table>
+                  <tbody id="staffProfileTable"></tbody>
+                </table>
+                <div class="help" style="margin-top:10px;">If any detail is incorrect, send a message to Admin/ACO/VP/Principal in the Messages tab.</div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ADMINISTRATION PANEL (Admin, ACO, VP, Principal) -->
+    <div id="view-admin" class="page">
+      <div class="layout">
+        <aside class="sidebar">
+          <div class="nav-group">
+            <div class="nav-label">Admin · ACO · VP · Principal</div>
+            <button class="nav-btn active" data-admin-tab="overview" onclick="showAdminTab('overview')"><span>Overview</span><span class="badge">Live</span></button>
+            <button class="nav-btn" data-admin-tab="timetable" onclick="showAdminTab('timetable')"><span>Primary Timetable</span><span class="badge">Assign</span></button>
+            <button class="nav-btn" data-admin-tab="substitution" onclick="showAdminTab('substitution')"><span>Absence &amp; Substitution</span><span class="badge" id="adminSubBadge">0</span></button>
+            <button class="nav-btn" data-admin-tab="messages" onclick="showAdminTab('messages')"><span>Messages &amp; Tasks</span><span class="badge alert" id="adminMsgBadge">0</span></button>
+            <button class="nav-btn" data-admin-tab="leadership" onclick="showAdminTab('leadership')"><span>ACO / VP / Principal</span><span class="badge">Offices</span></button>
+            <button class="nav-btn" data-admin-tab="staff" onclick="showAdminTab('staff')"><span>Manage Staff</span><span class="badge" id="adminStaffCount">0</span></button>
+            <button class="nav-btn" data-admin-tab="duties" onclick="showAdminTab('duties')"><span>Primary Duties</span><span class="badge" id="adminDutyCount">0</span></button>
+            <button class="nav-btn" data-admin-tab="announcements" onclick="showAdminTab('announcements')"><span>Announcements</span><span class="badge" id="adminAnnCount">0</span></button>
+            <button class="nav-btn" data-admin-tab="notes" onclick="showAdminTab('notes')"><span>Staff Notes</span><span class="badge" id="adminNoteCount">0</span></button>
+          </div>
+          <div class="notice small" id="adminSidebarNote">
+            This admin section is shared by <b>Admin, ACO, VP and Principal</b>. Staff profiles include <b>Transport Incharge</b>.
+          </div>
+        </aside>
+        <main class="main">
+          <!-- OVERVIEW -->
+          <div id="admin-tab-overview" class="admin-tab">
+            <div class="stats">
+              <div class="stat"><div class="label">Active staff</div><div class="value" id="sumStaff">0</div><div class="note">Across all 5 profiles</div></div>
+              <div class="stat"><div class="label">Active duties</div><div class="value" id="sumDuties">0</div><div class="note">Primary duties assigned</div></div>
+              <div class="stat"><div class="label">Open tasks</div><div class="value" id="sumTasks">0</div><div class="note">Assigned via messaging</div></div>
+              <div class="stat"><div class="label">Teacher absences today</div><div class="value" id="sumAbsences">0</div><div class="note">Marked absent today</div></div>
+              <div class="stat"><div class="label">Substitutions today</div><div class="value" id="sumSubs">0</div><div class="note">Active assigned classes</div></div>
+              <div class="stat"><div class="label">Open staff notes</div><div class="value" id="sumNotes">0</div><div class="note">Reports awaiting review</div></div>
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-h">
+                  <div><h3>Today's Substitutions</h3><p>Absent teachers and substitution cover for today.</p></div>
+                  <button class="btn small" onclick="showAdminTab('substitution')">Open Substitution Planner</button>
+                </div>
+                <div class="card-b">
+                  <div id="ovAbsenceBox" class="list"></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-h">
+                  <div><h3>Leadership Offices (Admin · ACO · VP · Principal)</h3><p>Quick access to office notices and academic coordination.</p></div>
+                  <button class="btn small" onclick="showAdminTab('leadership')">Open Offices</button>
+                </div>
+                <div class="card-b">
+                  <div class="actions" style="margin-bottom:12px;">
+                    <button class="btn small" onclick="openLeadershipOffice('ACO Office')">ACO Office</button>
+                    <button class="btn small" onclick="openLeadershipOffice('VP Office')">VP Office</button>
+                    <button class="btn small" onclick="openLeadershipOffice('Principal Office')">Principal Office</button>
+                  </div>
+                  <div id="ovOfficeNotices" class="list"></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h">
+                <div><h3>Profile summary</h3><p>Staff and duty counts by profile (including Transport Incharge).</p></div>
+                <button class="btn small" onclick="loadAdminAll()">Refresh</button>
+              </div>
+              <div class="card-b" style="padding:0;">
+                <table>
+                  <thead><tr><th>Profile</th><th>Active staff</th><th>Active duties</th><th>Action</th></tr></thead>
+                  <tbody id="overviewBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRIMARY TIMETABLE -->
+          <div id="admin-tab-timetable" class="admin-tab hidden">
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <h2>Primary Timetable Assignment</h2>
+                  <p>Set the regular weekly timetable for each teacher. It appears on that teacher's front page immediately.</p>
+                </div>
+                <span class="pill good">Admin / ACO / VP / Principal</span>
+              </div>
+              <div class="card-b">
+                <div class="filters" style="margin-bottom:12px;">
+                  <label style="font-size:13px;">Teacher:</label>
+                  <select id="ttAdminTeacher" onchange="loadAdminTimetable()" style="min-width:220px;"></select>
+                  <span class="small muted">Copy from:</span>
+                  <select id="ttCopyFrom" style="min-width:180px;"></select>
+                  <button class="btn small" onclick="copyAdminTimetable()">Copy</button>
+                  <button class="btn small" onclick="clearTtGrid()">Clear Grid</button>
+                  <button class="btn primary small" onclick="saveAdminTimetable(event)">Save Primary Timetable</button>
+                </div>
+                <div id="ttAdminMsg" class="success"></div>
+                <div class="help" style="margin-bottom:10px;">Fill Class, Subject and optional Room for each period. Leave both Class and Subject blank for a free period. Click <b>Save Primary Timetable</b> to publish to the teacher.</div>
+                <div class="tt-wrap" id="ttAdminGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ABSENCE & SUBSTITUTION -->
+          <div id="admin-tab-substitution" class="admin-tab hidden">
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <h2>Absence &amp; Same-Day Substitution</h2>
+                  <p>Mark an absent teacher and assign substitutes on their regular timetable for today's remaining slots.</p>
+                </div>
+                <div class="filters">
+                  <input type="date" id="subDate" onchange="loadSubTab()" />
+                  <button class="btn small" onclick="subSetToday()">Today</button>
+                  <button class="btn small" onclick="loadSubTab()">Refresh</button>
+                </div>
+              </div>
+              <div class="card-b" style="padding-bottom:0;">
+                <div id="subDayLine" class="small muted" style="margin-bottom:12px;"></div>
+                <div class="grid-2" style="margin-bottom:0;">
+                  <div class="card" style="box-shadow:none;">
+                    <div class="card-h"><div><h3>Teaching Staff Attendance</h3><p>Click Mark Absent, then assign remaining slots below.</p></div></div>
+                    <div class="card-b" style="padding:0; max-height:360px; overflow:auto;">
+                      <table>
+                        <thead><tr><th>Teacher</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="subTeachersBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="card" style="box-shadow:none;">
+                    <div class="card-h"><div><h3>Daily Substitution Summary</h3><p>All substitutions recorded for the selected date.</p></div></div>
+                    <div class="card-b" style="padding:0; max-height:360px; overflow:auto;">
+                      <table>
+                        <thead><tr><th>Slot</th><th>Cover</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="subSummaryBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="border-color:#b9d5ec;">
+              <div class="card-h">
+                <div>
+                  <h3>Substitution Planner — Remaining Slots of the Day</h3>
+                  <p id="planSubTitle">Only teachers free in that period (no regular class, not absent, no other substitution) are selectable.</p>
+                </div>
+                <div class="filters">
+                  <select id="planTeacher" onchange="loadSubPlan()" style="min-width:170px;"></select>
+                  <select id="planRange" onchange="loadSubPlan()">
+                    <option value="remaining">Remaining slots (by time)</option>
+                    <option value="all">All slots of the day</option>
+                    <option value="p1">From Period 1</option>
+                    <option value="p2">From Period 2</option>
+                    <option value="p3">From Period 3</option>
+                    <option value="p4">From Period 4</option>
+                    <option value="p5">From Period 5</option>
+                    <option value="p6">From Period 6</option>
+                    <option value="p7">From Period 7</option>
+                    <option value="p8">From Period 8</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-b">
+                <div class="actions" style="margin-bottom:12px;">
+                  <button class="btn small good" onclick="autoFillSubs()">Auto-pick Free Teachers</button>
+                  <button class="btn primary small" onclick="saveSubPlan(event)">Save Substitution Assignments</button>
+                </div>
+                <div id="planHint"></div>
+                <div id="planMsg" class="success"></div>
+                <div class="tt-wrap">
+                  <table>
+                    <thead><tr><th style="text-align:left;">Period / Time</th><th style="text-align:left;">Regular Class (Absent Teacher)</th><th>Slot Status</th><th style="text-align:left;">Assign Substitute Teacher</th><th style="text-align:left;">Current Assignment</th></tr></thead>
+                    <tbody id="planBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MESSAGES & TASKS -->
+          <div id="admin-tab-messages" class="admin-tab hidden">
+            <div id="adminMessagesMount"></div>
+          </div>
+
+          <!-- ACO / VP / PRINCIPAL OFFICES -->
+          <div id="admin-tab-leadership" class="admin-tab hidden">
+            <div class="card">
+              <div class="card-h">
+                <div>
+                  <h2>Administration Section — Admin, ACO, VP &amp; Principal</h2>
+                  <p>This section is the shared section of Admin, ACO (Academic Coordinator), VP (Vice Principal) and Principal. All offices can manage timetables, substitutions, messages, tasks, staff and notices.</p>
+                </div>
+                <span class="pill good" id="leadWhoPill">Office</span>
+              </div>
+              <div class="card-b" style="padding-bottom:0;">
+                <div class="grid-4" id="leadOfficeCards"></div>
+                <div class="actions" style="margin-bottom:16px;">
+                  <button class="btn small" onclick="showAdminTab('timetable')">Primary Timetable</button>
+                  <button class="btn small" onclick="showAdminTab('substitution')">Absence &amp; Substitution</button>
+                  <button class="btn small" onclick="showAdminTab('messages')">Messages &amp; Assign Tasks</button>
+                  <button class="btn small" onclick="showAdminTab('notes')">Staff Notes</button>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-h">
+                  <div><h3>Post Office Notice</h3><p>Publish a notice in the name of ACO, VP, Principal or Admin office.</p></div>
+                </div>
+                <div class="card-b">
+                  <form onsubmit="postOfficeNotice(event)">
+                    <div class="form-grid">
+                      <div class="field">
+                        <label>Office</label>
+                        <select id="officeSel"><option value="Admin Office">Admin Office</option><option value="ACO Office">ACO Office</option><option value="VP Office">VP Office</option><option value="Principal Office">Principal Office</option></select>
+                      </div>
+                      <div class="field">
+                        <label>Target profile</label>
+                        <select id="officeProfile"></select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label>Title</label>
+                      <input id="officeTitle" placeholder="e.g., Timetable revision / Exam duty note" required />
+                    </div>
+                    <div class="field">
+                      <label>Message</label>
+                      <textarea id="officeMessage" placeholder="Write the office notice..." required></textarea>
+                    </div>
+                    <div class="field">
+                      <label>Priority</label>
+                      <select id="officePriority"><option value="normal">Normal</option><option value="important">Important</option></select>
+                    </div>
+                    <div id="officeMsg" class="success"></div>
+                    <button class="btn primary" type="submit">Publish Office Notice</button>
+                  </form>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-h">
+                  <div><h3>Office Notices Published</h3><p>Recent notices from leadership offices.</p></div>
+                  <button class="btn small" onclick="loadLeadership()">Refresh</button>
+                </div>
+                <div class="card-b">
+                  <div id="officeNoticesList" class="list" style="max-height:520px; overflow:auto;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h">
+                <div><h3>Leadership Accounts (Admin / ACO / VP / Principal)</h3><p>Create or manage login accounts for leadership offices.</p></div>
+              </div>
+              <div class="card-b">
+                <form onsubmit="createLeadAccount(event)" style="margin-bottom:14px;">
+                  <div class="form-grid" style="grid-template-columns:1.2fr 1fr 1fr 1fr auto;">
+                    <div class="field" style="margin-bottom:0;"><label>Name</label><input id="leadName" placeholder="Full name / Office head" required /></div>
+                    <div class="field" style="margin-bottom:0;"><label>Role</label><select id="leadRole"><option value="aco">ACO</option><option value="vp">VP</option><option value="principal">Principal</option><option value="admin">Admin</option></select></div>
+                    <div class="field" style="margin-bottom:0;"><label>Username</label><input id="leadUser" placeholder="Username" required /></div>
+                    <div class="field" style="margin-bottom:0;"><label>Password</label><input id="leadPass" placeholder="Min 4 chars" required /></div>
+                    <div class="field" style="margin-bottom:0; justify-content:flex-end;"><button class="btn primary" type="submit">Add</button></div>
+                  </div>
+                </form>
+                <div id="leadMsg" class="success"></div>
+                <div class="tt-wrap">
+                  <table>
+                    <thead><tr><th>Name</th><th>Role</th><th>Username</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="leadAccountsBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAFF -->
+          <div id="admin-tab-staff" class="admin-tab hidden">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-h">
+                  <div><h3>Add staff account</h3><p>Create User ID and Password under one of the five fixed profiles.</p></div>
+                </div>
+                <div class="card-b">
+                  <form onsubmit="createStaff(event)">
+                    <div class="form-grid">
+                      <div class="field">
+                        <label>Profile (fixed)</label>
+                        <select id="staffProfile" required></select>
+                      </div>
+                      <div class="field">
+                        <label>Full name</label>
+                        <input id="staffName" placeholder="e.g., Ramesh Kumar" required />
+                      </div>
+                      <div class="field">
+                        <label>User ID</label>
+                        <input id="staffUserId" placeholder="e.g., TRN002" required />
+                      </div>
+                      <div class="field">
+                        <label>Password</label>
+                        <input id="staffPassword" placeholder="Set password" required />
+                      </div>
+                    </div>
+                    <div class="help">Select <b>Teaching Staffs</b> for teachers (they get the Timetable front page). Select <b>Transport Incharge</b> for transport staff.</div>
+                    <div id="staffMsg" class="success"></div>
+                    <div style="margin-top:10px;"><button class="btn primary" type="submit">Create staff account</button></div>
+                  </form>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-h">
+                  <div><h3>Staff accounts</h3><p>Registered names appear in the profile login list.</p></div>
+                  <div class="filters">
+                    <select id="staffFilter" onchange="loadStaffList()"></select>
+                    <button class="btn small" onclick="loadStaffList()">Refresh</button>
+                  </div>
+                </div>
+                <div class="card-b" style="padding:0; max-height:520px; overflow:auto;">
+                  <table>
+                    <thead><tr><th>Name</th><th>Profile</th><th>User ID</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="staffBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DUTIES -->
+          <div id="admin-tab-duties" class="admin-tab hidden">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-h">
+                  <div><h3>Add / edit primary duty</h3><p>Admin can add and modify duties for each fixed profile.</p></div>
+                </div>
+                <div class="card-b">
+                  <form onsubmit="saveDuty(event)">
+                    <input type="hidden" id="dutyId" />
+                    <div class="field">
+                      <label>Profile (fixed)</label>
+                      <select id="dutyProfile" onchange="loadDuties()"></select>
+                    </div>
+                    <div class="field">
+                      <label>Duty title</label>
+                      <input id="dutyTitle" placeholder="e.g., Bus route verification" required />
+                    </div>
+                    <div class="field">
+                      <label>Description</label>
+                      <textarea id="dutyDesc" placeholder="Describe the duty clearly"></textarea>
+                    </div>
+                    <div class="form-grid">
+                      <div class="field">
+                        <label>Sort order</label>
+                        <input id="dutyOrder" type="number" value="10" />
+                      </div>
+                      <div class="field">
+                        <label>Status</label>
+                        <select id="dutyActive"><option value="1">Active</option><option value="0">Inactive</option></select>
+                      </div>
+                    </div>
+                    <div id="dutyMsg" class="success"></div>
+                    <div style="display:flex; gap:8px; margin-top:10px;">
+                      <button class="btn primary" type="submit" id="dutySaveBtn">Add duty</button>
+                      <button class="btn" type="button" onclick="resetDutyForm()">Clear</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-h">
+                  <div><h3 id="dutiesTitle">Primary duties</h3><p>These duties are shown to staff in the selected profile.</p></div>
+                  <button class="btn small" onclick="loadDuties()">Refresh</button>
+                </div>
+                <div class="card-b">
+                  <div id="dutyList" class="list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ANNOUNCEMENTS -->
+          <div id="admin-tab-announcements" class="admin-tab hidden">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-h">
+                  <div><h3>Post announcement</h3><p>Send a general notice to all profiles or one specific profile.</p></div>
+                </div>
+                <div class="card-b">
+                  <form onsubmit="createAnnouncement(event)">
+                    <div class="field">
+                      <label>Target profile</label>
+                      <select id="annProfile"></select>
+                    </div>
+                    <div class="field">
+                      <label>Title</label>
+                      <input id="annTitle" placeholder="Announcement title" required />
+                    </div>
+                    <div class="field">
+                      <label>Message</label>
+                      <textarea id="annMessage" placeholder="Write the notice for staff..." required></textarea>
+                    </div>
+                    <div class="field">
+                      <label>Priority</label>
+                      <select id="annPriority"><option value="normal">Normal</option><option value="important">Important</option></select>
+                    </div>
+                    <div id="annMsg" class="success"></div>
+                    <div style="margin-top:10px;"><button class="btn primary" type="submit">Post announcement</button></div>
+                  </form>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-h">
+                  <div><h3>Announcements</h3><p>Manage active notices and office notices.</p></div>
+                  <button class="btn small" onclick="loadAnnouncements()">Refresh</button>
+                </div>
+                <div class="card-b" style="padding:0; max-height:520px; overflow:auto;">
+                  <table>
+                    <thead><tr><th>Notice</th><th>Target</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="annBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOTES -->
+          <div id="admin-tab-notes" class="admin-tab hidden">
+            <div class="card">
+              <div class="card-h">
+                <div><h3>Staff notes &amp; reports</h3><p>Notes and issues sent by staff from their portal.</p></div>
+                <div class="filters">
+                  <select id="noteStatusFilter" onchange="loadAdminNotes()">
+                    <option value="open">Open</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="">All</option>
+                  </select>
+                  <button class="btn small" onclick="loadAdminNotes()">Refresh</button>
+                </div>
+              </div>
+              <div class="card-b" style="padding:0; max-height:620px; overflow:auto;">
+                <table>
+                  <thead><tr><th>From</th><th>Note</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+                  <tbody id="adminNotesBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap"></div>
+
+  <script>
+    const PROFILE_META = {
+      security: { icon: '🛡️', desc: 'Gate, safety, patrol, visitor verification, and incident reporting duties.' },
+      teaching: { icon: '📘', desc: 'Class delivery, timetable, student support, and academic coordination.' },
+      non_teaching: { icon: '🗂️', desc: 'Office support, inventory, facilities, and daily operations assistance.' },
+      receptionist: { icon: '☎️', desc: 'Front desk, calls, visitors, appointments, and communication.' },
+      transport: { icon: '🚌', desc: 'Bus routes, drivers & conductors, vehicle safety, and transport coordination.' }
+    };
+    const ROLE_LABELS = { admin: 'Admin', aco: 'ACO', vp: 'VP', principal: 'Principal' };
+
+    let profiles = [];
+    let selectedProfile = null;
+    let session = null;
+    let staffCache = [];
+    let dutyCache = [];
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const fmt = (s) => { if (!s) return '-'; const d = new Date(String(s).replace(' ', 'T')); return isNaN(d) ? s : d.toLocaleString(); };
+    const fmtShort = (s) => { if (!s) return '-'; const d = new Date(String(s).replace(' ', 'T')); return isNaN(d) ? s : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+    const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+    const myKindId = () => session && session.kind === 'admin' ? { kind: 'admin', id: session.admin.id } : (session && session.kind === 'staff' ? { kind: 'staff', id: session.user.id } : { kind: '', id: 0 });
+
+    function toast(text) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = text;
+      $('toastWrap').appendChild(el);
+      setTimeout(() => { try { el.remove(); } catch {} }, 3800);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, { method: opts.method || 'GET', headers: { 'Content-Type': 'application/json' }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'));
+      return data;
+    }
+
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function adminRoleLabel() {
+      if (!session || session.kind !== 'admin') return 'Admin';
+      return ROLE_LABELS[session.admin.role] || 'Admin';
+    }
+
+    function setTopForSession() {
+      const pill = $('sessionPill');
+      const logoutBtn = $('logoutBtn');
+      const homeBtn = $('homeBtn');
+      if (session && session.kind === 'admin') {
+        const rl = adminRoleLabel();
+        pill.textContent = rl + ': ' + (session.admin.name || session.admin.username);
+        pill.className = 'pill good';
+        logoutBtn.classList.remove('hidden'); homeBtn.classList.remove('hidden');
+        $('topSubtitle').textContent = rl + ' — Administration Section (Admin · ACO · VP · Principal)';
+      } else if (session && session.kind === 'staff') {
+        pill.textContent = session.user.name + ' · ' + session.user.profile_name;
+        pill.className = 'pill good';
+        logoutBtn.classList.remove('hidden'); homeBtn.classList.remove('hidden');
+        $('topSubtitle').textContent = session.user.profile_name + ' portal';
+      } else {
+        pill.textContent = 'Welcome';
+        pill.className = 'pill';
+        logoutBtn.classList.add('hidden'); homeBtn.classList.add('hidden');
+        $('topSubtitle').textContent = 'Staff Connect Portal · Messaging, Tasks & Timetables';
+      }
+    }
+
+    async function loadProfiles() {
+      const d = await api('/api/profiles');
+      profiles = d.profiles || [];
+      renderLanding();
+      fillProfileSelects();
+    }
+
+    function renderLanding() {
+      $('profileGrid').innerHTML = profiles.map(p => {
+        const meta = PROFILE_META[p.key] || { icon: '👤', desc: '' };
+        return `
+          <div class="profile-card" onclick="openProfileLogin('${p.key}')">
+            <div>
+              <div class="p-icon">${meta.icon}</div>
+              <h3>${esc(p.display_name)}</h3>
+              <p>${esc(meta.desc)}</p>
+            </div>
+            <div class="go">Open ${esc(p.display_name)} login →</div>
+          </div>`;
+      }).join('');
+    }
+
+    function fillProfileSelects() {
+      const opts = profiles.map(p => `<option value="${esc(p.key)}">${esc(p.display_name)}</option>`).join('');
+      $('staffProfile').innerHTML = opts;
+      $('dutyProfile').innerHTML = opts;
+      $('staffFilter').innerHTML = `<option value="">All profiles</option>` + opts;
+      $('annProfile').innerHTML = `<option value="">All profiles</option>` + opts;
+      $('officeProfile').innerHTML = `<option value="">All profiles</option>` + opts;
+    }
+
+    function fillAdminCreds(u, p) {
+      $('adminUsername').value = u;
+      $('adminPassword').value = p;
+      $('adminLoginError').textContent = '';
+    }
+
+    async function openProfileLogin(key) {
+      selectedProfile = profiles.find(p => p.key === key);
+      if (!selectedProfile) return;
+      $('loginTitle').textContent = selectedProfile.display_name + ' Login';
+      $('loginSubtitle').textContent = 'Select your name and enter your User ID and Password.';
+      $('loginNotice').innerHTML = `<b>${esc(selectedProfile.display_name)}</b> — ${key === 'teaching' ? 'Teachers land directly on their admin-assigned Timetable front page.' : 'Your name appears here if registered by administration.'}`;
+      $('loginError').textContent = '';
+      $('loginUserId').value = '';
+      $('loginPassword').value = '';
+      const d = await api(`/api/profiles/${encodeURIComponent(key)}/staff`);
+      const staff = d.staff || [];
+      $('loginName').innerHTML = staff.length
+        ? `<option value="">Select your name</option>` + staff.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')
+        : `<option value="">No staff registered yet (contact admin)</option>`;
+      showPage('view-login');
+    }
+
+    async function staffLogin(ev) {
+      ev.preventDefault();
+      $('loginError').textContent = '';
+      const staffId = Number($('loginName').value);
+      if (!staffId) { $('loginError').textContent = 'Please select your name.'; return; }
+      $('loginBtn').disabled = true;
+      try {
+        const d = await api('/api/login', {
+          method: 'POST',
+          body: { profile_key: selectedProfile.key, staff_id: staffId, user_id: $('loginUserId').value.trim(), password: $('loginPassword').value }
+        });
+        session = { kind: 'staff', user: d.user };
+        setTopForSession();
+        await loadStaffHome();
+        showStaffTab(session.user.profile_key === 'teaching' ? 'timetable' : 'duties');
+        showPage('view-staff');
+        startLiveEvents();
+      } catch (e) {
+        $('loginError').textContent = e.message;
+      } finally {
+        $('loginBtn').disabled = false;
+      }
+    }
+
+    function showAdminLogin() {
+      $('adminLoginError').textContent = '';
+      $('adminUsername').value = '';
+      $('adminPassword').value = '';
+      showPage('view-admin-login');
+    }
+
+    async function adminLogin(ev) {
+      ev.preventDefault();
+      $('adminLoginError').textContent = '';
+      try {
+        const d = await api('/api/admin/login', { method: 'POST', body: { username: $('adminUsername').value.trim(), password: $('adminPassword').value } });
+        session = { kind: 'admin', admin: d.admin };
+        setTopForSession();
+        await loadAdminAll();
+        showAdminTab('overview');
+        showPage('view-admin');
+        startLiveEvents();
+      } catch (e) {
+        $('adminLoginError').textContent = e.message;
+      }
+    }
+
+    async function logout() {
+      try { await api('/api/logout', { method: 'POST' }); } catch {}
+      stopLiveEvents();
+      session = null;
+      selectedProfile = null;
+      msgState.sm.person = null; msgState.sm.lastMsgSig = '';
+      msgState.am.person = null; msgState.am.lastMsgSig = '';
+      setTopForSession();
+      showPage('view-landing');
+    }
+
+    async function goHome() {
+      if (session && session.kind === 'admin') { await loadAdminAll(); showPage('view-admin'); return; }
+      if (session && session.kind === 'staff') { await loadStaffHome(); showPage('view-staff'); return; }
+      await loadProfiles();
+      showPage('view-landing');
+    }
+
+    // ---------- Staff workspace ----------
+    function showStaffTab(tab) {
+      if (tab === 'timetable' && session && session.user.profile_key !== 'teaching') return;
+      document.querySelectorAll('[data-staff-tab]').forEach(b => b.classList.toggle('active', b.dataset.staffTab === tab));
+      document.querySelectorAll('.staff-tab').forEach(el => el.classList.add('hidden'));
+      const el = $('staff-tab-' + tab);
+      if (el) el.classList.remove('hidden');
+      if (tab === 'timetable') loadMyTimetable();
+      if (tab === 'messages') loadMsgWorkspace('sm');
+      if (tab === 'duties') loadStaffHomeTasks();
+      if (tab === 'checklist') loadChecklist();
+    }
+
+    async function loadStaffHome() {
+      if (!session || session.kind !== 'staff') return;
+      const isTeaching = session.user.profile_key === 'teaching';
+      $('staffWelcome').textContent = 'Welcome, ' + session.user.name;
+      $('staffRoleLine').textContent = 'Profile: ' + session.user.profile_name + '. Your primary duties are listed below.';
+      $('staffProfilePill').textContent = session.user.profile_name;
+      $('navStaffTimetable').style.display = isTeaching ? '' : 'none';
+      $('goTtBtn').classList.toggle('hidden', !isTeaching);
+      $('staffSidebarNote').innerHTML = isTeaching
+        ? '<b>Teacher front page:</b> Your admin-assigned primary timetable is on your front page. Absences and substitution classes assigned to you appear there automatically.'
+        : 'Your User ID and password are provided by admin. Use <b>Messages</b> to message anyone in any department and assign tasks.';
+
+      $('staffProfileTable').innerHTML = [
+        ['Name', session.user.name],
+        ['Profile', session.user.profile_name],
+        ['User ID', session.user.user_id]
+      ].map(([k,v]) => `<tr><th style="width:180px;">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+
+      const [dutyRes, annRes] = await Promise.all([api('/api/my/duties'), api('/api/my/announcements')]);
+      const duties = dutyRes.duties || [];
+      const anns = annRes.announcements || [];
+      $('staffDutyCount').textContent = duties.length;
+      $('staffAnnCount').textContent = anns.length;
+      $('staffDutyList').innerHTML = duties.length ? duties.map((d, i) => `
+        <div class="list-item">
+          <div class="row">
+            <div>
+              <h4>${i + 1}. ${esc(d.title)}</h4>
+              <p>${esc(d.description || 'No description added.')}</p>
+            </div>
+            <span class="status s-open">Active</span>
+          </div>
+        </div>`).join('') : '<div class="empty">No primary duties assigned yet. Please contact admin.</div>';
+
+      $('staffAnnList').innerHTML = anns.length ? anns.map(a => `
+        <div class="list-item">
+          <div class="row">
+            <div>
+              ${a.office ? `<span class="status s-open" style="margin-bottom:5px;">${esc(a.office)}</span>` : ''}
+              <h4>${esc(a.title)}</h4>
+              <p>${esc(a.message)}</p>
+              <div class="small muted" style="margin-top:8px;">${esc(a.created_by || 'Admin')} · ${fmt(a.created_at)}</div>
+            </div>
+            <span class="status ${a.priority === 'important' ? 's-bad' : 's-warn'}">${a.priority === 'important' ? 'Important' : 'Notice'}</span>
+          </div>
+        </div>`).join('') : '<div class="empty">No announcements right now.</div>';
+
+      await Promise.all([loadChecklist(), loadMyNotes(), loadStaffHomeTasks(), loadMyTimetable(true), refreshMsgBadgeOnly()]);
+    }
+
+    async function loadStaffHomeTasks() {
+      if (!session || session.kind !== 'staff' || !$('staffHomeTasksList')) return;
+      try {
+        const d = await api('/api/tasks?box=mine');
+        const rows = d.tasks || [];
+        updateMsgBadgesFromSummary(d.summary || {});
+        $('staffHomeTasksList').innerHTML = rows.length ? rows.map(t => taskCardHtml(t, 'sm', true)).join('') : '<div class="empty">No tasks assigned to you yet.</div>';
+      } catch {}
+    }
+
+    async function loadChecklist() {
+      if (!session || session.kind !== 'staff') return;
+      const d = await api('/api/my/today');
+      const total = d.total || 0, done = d.done || 0;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      $('staffCheckBadge').textContent = `${done}/${total}`;
+      $('checkDateLine').textContent = `Date: ${d.date} · Mark duties as completed for today. Progress saves automatically.`;
+      $('checkProgressPill').textContent = `${pct}% complete (${done}/${total})`;
+      $('checkProgressBar').style.width = pct + '%';
+      const rows = d.duties || [];
+      $('checkList').innerHTML = rows.length ? rows.map((r, i) => `
+        <label class="check-item ${r.done ? 'done' : ''}">
+          <input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleDutyCheck(${r.id}, this.checked, this)" />
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:14px;">${i + 1}. ${esc(r.title)}</div>
+            <div class="small muted" style="margin-top:3px;">${esc(r.description || '')}</div>
+          </div>
+          ${r.done ? `<span class="status s-done">Done</span>` : `<span class="status s-open">Pending</span>`}
+        </label>`).join('') : '<div class="empty">No active duties to check today.</div>';
+    }
+
+    async function toggleDutyCheck(dutyId, done, el) {
+      try {
+        await api('/api/my/duty-check', { method: 'POST', body: { duty_id: dutyId, done: !!done } });
+        await loadChecklist();
+      } catch (e) { alert(e.message); el.checked = !done; }
+    }
+
+    async function loadMyNotes() {
+      if (!session || session.kind !== 'staff') return;
+      const d = await api('/api/my/notes');
+      const rows = d.notes || [];
+      $('myNotesList').innerHTML = rows.length ? rows.map(n => `
+        <div class="list-item">
+          <div class="row">
+            <div><p style="color:var(--text);">${esc(n.note)}</p><div class="small muted" style="margin-top:6px;">${fmt(n.created_at)}</div></div>
+            <span class="status ${n.status === 'resolved' ? 's-done' : 's-warn'}">${n.status === 'resolved' ? 'Resolved' : 'Open'}</span>
+          </div>
+        </div>`).join('') : '<div class="empty">You have not sent any notes yet.</div>';
+    }
+
+    async function sendStaffNote(ev) {
+      ev.preventDefault();
+      $('noteMsg').textContent = '';
+      const text = $('staffNoteText').value.trim();
+      if (!text) return;
+      try {
+        await api('/api/my/notes', { method: 'POST', body: { note: text } });
+        $('staffNoteText').value = '';
+        $('noteMsg').textContent = 'Note sent to admin.'; $('noteMsg').className = 'success';
+        await loadMyNotes();
+      } catch (e) { $('noteMsg').textContent = e.message; $('noteMsg').className = 'error'; }
+    }
+
+    // ---------- Messaging & Task Column (shared workspace for staff and admin) ----------
+    const msgState = {
+      sm: { mounted: false, person: null, dir: null, convs: [], unreadMap: {}, mode: 'people', lastMsgSig: '' },
+      am: { mounted: false, person: null, dir: null, convs: [], unreadMap: {}, mode: 'people', lastMsgSig: '' }
+    };
+
+    function mountMsgWorkspace(p) {
+      const st = msgState[p];
+      if (st.mounted) return;
+      const mount = $(p === 'sm' ? 'staffMessagesMount' : 'adminMessagesMount');
+      mount.innerHTML = `
+        <div class="notice" style="margin-bottom:12px;">
+          <b>Cross-department messaging:</b> Choose any person from any department on the left to chat. Use the <b>Assign Task</b> column on the right to assign tasks to them inside messaging.
+        </div>
+        <div class="msg-layout">
+          <div class="msg-col-card">
+            <div style="padding:12px 12px 8px; border-bottom:1px solid #e6eef5;">
+              <h3 style="margin:0 0 8px; font-size:15px;">People &amp; Chats</h3>
+              <div class="seg-btns">
+                <button type="button" class="btn on" id="${p}ModePeople" onclick="msgSetLeftMode('${p}','people')">All People</button>
+                <button type="button" class="btn" id="${p}ModeChats" onclick="msgSetLeftMode('${p}','chats')">Chats</button>
+              </div>
+              <input id="${p}Search" placeholder="Search name..." oninput="renderMsgPeople('${p}')" style="padding:7px 9px; font-size:12.5px; margin-bottom:6px;" />
+              <select id="${p}Dept" onchange="renderMsgPeople('${p}')" style="padding:7px 9px; font-size:12.5px;"></select>
+            </div>
+            <div class="msg-people-list" id="${p}PeopleList"><div class="empty">Loading...</div></div>
+          </div>
+
+          <div class="msg-col-card">
+            <div class="card-h" style="padding:12px 14px;">
+              <div>
+                <h3 id="${p}ChatTitle" style="font-size:15.5px;">Select a person</h3>
+                <p id="${p}ChatSub">Messages are delivered live across departments.</p>
+              </div>
+              <button type="button" class="btn small" onclick="focusAssignTask('${p}')">Assign task</button>
+            </div>
+            <div style="padding:12px 14px;">
+              <div class="chat-box" id="${p}ChatBox"><div class="empty">Pick anyone from Security, Teaching, Non-Teaching, Reception, Transport or Administration to start chatting.</div></div>
+              <form onsubmit="sendMsg(event, '${p}')" style="margin-top:10px;">
+                <textarea id="${p}MsgBody" placeholder="Type your message..." style="min-height:64px;" required></textarea>
+                <div class="row" style="margin-top:6px; align-items:center;">
+                  <span class="small muted">Enter message and click Send</span>
+                  <button class="btn primary small" type="submit">Send</button>
+                </div>
+                <div id="${p}MsgSendMsg" class="success" style="margin-top:0;"></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="msg-col-card msg-tasks-col" id="${p}TaskCol">
+            <div class="card-h" style="padding:12px 14px;">
+              <div>
+                <h3 style="font-size:15.5px;">Assign Task</h3>
+                <p id="${p}TaskTargetSub">Assign a task to any person</p>
+              </div>
+            </div>
+            <div style="padding:12px 14px;">
+              <form onsubmit="assignTaskFromMsg(event, '${p}')">
+                <div class="field" style="margin-bottom:8px;">
+                  <label>Assign to person</label>
+                  <select id="${p}TaskPersonSelect" onchange="onTaskPersonChange('${p}')" required></select>
+                </div>
+                <div class="field" style="margin-bottom:8px;">
+                  <label>Task title</label>
+                  <input id="${p}TaskTitle" placeholder="e.g., Bring transport register" required style="padding:8px 10px; font-size:13px;" />
+                </div>
+                <div class="field" style="margin-bottom:8px;">
+                  <label>Details</label>
+                  <textarea id="${p}TaskDetails" placeholder="Task instructions..." style="min-height:56px; font-size:13px;"></textarea>
+                </div>
+                <div class="form-grid" style="gap:8px;">
+                  <div class="field" style="margin-bottom:6px;"><label>Due date</label><input type="date" id="${p}TaskDue" style="padding:7px 9px; font-size:12.5px;" /></div>
+                  <div class="field" style="margin-bottom:6px;"><label>Priority</label><select id="${p}TaskPriority" style="padding:7px 9px; font-size:12.5px;"><option value="normal">Normal</option><option value="high">High</option></select></div>
+                </div>
+                <label style="display:flex; align-items:center; gap:6px; font-weight:600; font-size:12px; margin-bottom:8px;"><input type="checkbox" id="${p}TaskPostMsg" checked style="width:auto;" /> Show task card in chat</label>
+                <button class="btn primary small" type="submit" style="width:100%;">Assign Task</button>
+                <div id="${p}TaskMsg" class="success"></div>
+              </form>
+              <div class="divider"></div>
+              <div class="row" style="margin-bottom:8px;">
+                <label style="font-size:12px;">Task list</label>
+                <button type="button" class="btn tiny" onclick="msgLoadTasks('${p}')">Refresh</button>
+              </div>
+              <select id="${p}TaskFilter" onchange="msgLoadTasks('${p}')" style="padding:7px 9px; font-size:12.5px; margin-bottom:8px;">
+                <option value="conv">Tasks with selected person</option>
+                <option value="mine">Assigned to me</option>
+                <option value="sent">Assigned by me</option>
+                <option value="open">My open tasks</option>
+                <option value="done">Completed tasks</option>
+              </select>
+              <div class="list" id="${p}TaskList" style="max-height:300px; overflow:auto;"></div>
+            </div>
+          </div>
+        </div>`;
+      st.mounted = true;
+    }
+
+    function updateMsgBadgesFromSummary(sum) {
+      if (!sum) return;
+      const unread = sum.unread || 0;
+      if ($('staffMsgBadge')) $('staffMsgBadge').textContent = unread;
+      if ($('adminMsgBadge')) $('adminMsgBadge').textContent = unread;
+    }
+
+    async function refreshMsgBadgeOnly() {
+      if (!session) return;
+      try {
+        const d = await api('/api/messages');
+        updateMsgBadgesFromSummary(d.summary || {});
+        for (const p of ['sm', 'am']) {
+          const st = msgState[p];
+          if (st.mounted) {
+            st.convs = d.conversations || [];
+            st.unreadMap = {};
+            st.convs.forEach(c => { st.unreadMap[c.person.kind + ':' + c.person.id] = c.unread; });
+          }
+        }
+      } catch {}
+    }
+
+    function buildUnreadMap(convs) {
+      const map = {};
+      (convs || []).forEach(c => { map[c.person.kind + ':' + c.person.id] = c.unread || 0; });
+      return map;
+    }
+
+    async function loadMsgWorkspace(p) {
+      mountMsgWorkspace(p);
+      try {
+        const [dir, conv] = await Promise.all([api('/api/directory'), api('/api/messages')]);
+        const st = msgState[p];
+        st.dir = dir;
+        st.convs = conv.conversations || [];
+        st.unreadMap = buildUnreadMap(st.convs);
+        updateMsgBadgesFromSummary(conv.summary || {});
+
+        const prevDept = $(p + 'Dept').value || '';
+        $(p + 'Dept').innerHTML = `<option value="">All departments</option>` + (dir.departments || []).map(d => `<option value="${esc(d.key)}">${esc(d.name)}</option>`).join('');
+        $(p + 'Dept').value = prevDept;
+
+        const prevTaskPerson = $(p + 'TaskPersonSelect').value;
+        let optHtml = '';
+        for (const dept of (dir.departments || [])) {
+          const members = (dir.people || []).filter(x => x.dept_key === dept.key);
+          if (!members.length) continue;
+          optHtml += `<optgroup label="${esc(dept.name)}">` + members.map(m => `<option value="${m.kind}:${m.id}">${esc(m.name)}</option>`).join('') + `</optgroup>`;
+        }
+        $(p + 'TaskPersonSelect').innerHTML = optHtml || '<option value="">No people available</option>';
+        if (st.person) $(p + 'TaskPersonSelect').value = st.person.kind + ':' + st.person.id;
+        else if (prevTaskPerson) $(p + 'TaskPersonSelect').value = prevTaskPerson;
+
+        onTaskPersonChange(p, true);
+        renderMsgPeople(p);
+        await msgLoadTasks(p);
+        if (st.person) await openChat(p, st.person.kind, st.person.id, { soft: true });
+      } catch (e) {
+        $(p + 'PeopleList').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+      }
+    }
+
+    function msgSetLeftMode(p, mode) {
+      msgState[p].mode = mode;
+      $(p + 'ModePeople').classList.toggle('on', mode === 'people');
+      $(p + 'ModeChats').classList.toggle('on', mode === 'chats');
+      renderMsgPeople(p);
+    }
+
+    function renderMsgPeople(p) {
+      const st = msgState[p];
+      if (!st.dir || !$(p + 'PeopleList')) return;
+      const q = ($(p + 'Search').value || '').trim().toLowerCase();
+      const deptF = $(p + 'Dept').value || '';
+      const activeKey = st.person ? st.person.kind + ':' + st.person.id : '';
+      let html = '';
+
+      if (st.mode === 'chats') {
+        const items = st.convs.filter(c => {
+          const full = st.dir.people.find(x => x.kind === c.person.kind && x.id === c.person.id);
+          const dk = full ? full.dept_key : '';
+          if (deptF && dk !== deptF) return false;
+          if (q && !(c.person.name || '').toLowerCase().includes(q)) return false;
+          return true;
+        });
+        html = items.length ? items.map(c => {
+          const k = c.person.kind + ':' + c.person.id;
+          return `<button type="button" class="person-item ${activeKey === k ? 'active' : ''}" onclick="openChat('${p}','${c.person.kind}',${c.person.id})">
+            <div style="min-width:0;">
+              <div>${esc(c.person.name)} ${c.unread ? `<span class="status s-bad" style="padding:1px 6px;">${c.unread}</span>` : ''}</div>
+              <div class="small muted" style="font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:165px;">${c.last_from_me ? 'You: ' : ''}${esc(c.last_message)}</div>
+              <div class="small muted" style="font-size:10.5px;">${esc(c.person.dept_name || '')}</div>
+            </div>
+          </button>`;
+        }).join('') : '<div class="empty">No active chats yet. Use “All People” to start one.</div>';
+      } else {
+        for (const dept of (st.dir.departments || [])) {
+          if (deptF && dept.key !== deptF) continue;
+          const members = st.dir.people.filter(m => m.dept_key === dept.key && (!q || m.name.toLowerCase().includes(q) || (m.dept_name || '').toLowerCase().includes(q)));
+          if (!members.length) continue;
+          html += `<div class="dept-head"><span>${esc(dept.name)}</span><span>${members.length}</span></div>`;
+          html += members.map(m => {
+            const k = m.kind + ':' + m.id;
+            const u = st.unreadMap[k] || 0;
+            return `<button type="button" class="person-item ${activeKey === k ? 'active' : ''}" onclick="openChat('${p}','${m.kind}',${m.id})">
+              <span>${esc(m.name)}</span>
+              ${u ? `<span class="badge alert">${u}</span>` : ''}
+            </button>`;
+          }).join('');
+        }
+        if (!html) html = '<div class="empty">No people match your search.</div>';
+      }
+      $(p + 'PeopleList').innerHTML = html;
+    }
+
+    async function openChat(p, kind, id, opts = {}) {
+      mountMsgWorkspace(p);
+      const st = msgState[p];
+      st.person = { kind, id };
+      $(p + 'TaskPersonSelect').value = kind + ':' + id;
+      onTaskPersonChange(p, true);
+      renderMsgPeople(p);
+      try {
+        const d = await api(`/api/messages?with_kind=${encodeURIComponent(kind)}&with_id=${id}`);
+        st.person = d.person;
+        $(p + 'ChatTitle').textContent = d.person.name;
+        $(p + 'ChatSub').textContent = (d.person.dept_name || '') + ' · Direct messages';
+        const rows = d.messages || [];
+        const sig = rows.length ? rows.length + ':' + rows[rows.length - 1].id + ':' + rows.map(r => r.task ? r.task.status : '').join(',') : '0';
+        if (!opts.soft || sig !== st.lastMsgSig) {
+          st.lastMsgSig = sig;
+          $(p + 'ChatBox').innerHTML = rows.length ? rows.map(m => chatBubbleHtml(m)).join('') : `<div class="empty">No messages with ${esc(d.person.name)} yet. Say hello!</div>`;
+          $(p + 'ChatBox').scrollTop = $(p + 'ChatBox').scrollHeight;
+        }
+        updateMsgBadgesFromSummary(d.summary || {});
+        renderMsgPeople(p);
+        refreshMsgConvsOnly(p);
+        if ($(p + 'TaskFilter').value === 'conv') await msgLoadTasks(p);
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    async function refreshMsgConvsOnly(p) {
+      try {
+        const d = await api('/api/messages');
+        const st = msgState[p];
+        st.convs = d.conversations || [];
+        st.unreadMap = buildUnreadMap(st.convs);
+        updateMsgBadgesFromSummary(d.summary || {});
+        renderMsgPeople(p);
+      } catch {}
+    }
+
+    function taskStatusBadge(st) {
+      if (st === 'done') return '<span class="status s-done">Done</span>';
+      if (st === 'in_progress') return '<span class="status s-warn">In progress</span>';
+      return '<span class="status s-open">Open</span>';
+    }
+
+    function taskActionButtons(t, p) {
+      const me = myKindId();
+      const isAssignee = t.assigned_to_kind === me.kind && Number(t.assigned_to_id) === Number(me.id);
+      const isCreator = t.created_by_kind === me.kind && Number(t.created_by_id) === Number(me.id);
+      const isAdmin = session && session.kind === 'admin';
+      const out = [];
+      if (t.status === 'open' && (isAssignee || isAdmin)) out.push(`<button type="button" class="btn tiny" onclick="actOnTask(${t.id},'start')">Start</button>`);
+      if (t.status !== 'done' && (isAssignee || isAdmin)) out.push(`<button type="button" class="btn tiny good" onclick="actOnTask(${t.id},'done')">Mark done</button>`);
+      if (t.status === 'done' && (isCreator || isAdmin)) out.push(`<button type="button" class="btn tiny" onclick="actOnTask(${t.id},'reopen')">Reopen</button>`);
+      return out.join('');
+    }
+
+    function chatBubbleHtml(m) {
+      const me = myKindId();
+      const mine = m.from_kind === me.kind && Number(m.from_id) === Number(me.id);
+      let taskHtml = '';
+      if (m.task) {
+        taskHtml = `<div class="bubble-task">
+          <div style="font-weight:700; margin-bottom:4px;">📋 Task: ${esc(m.task.title)}</div>
+          <div class="small muted" style="margin-bottom:6px;">${m.task.due_date ? 'Due: ' + esc(m.task.due_date) + ' · ' : ''}${m.task.priority === 'high' ? 'High priority' : 'Normal priority'}</div>
+          <div class="actions">${taskStatusBadge(m.task.status)} ${taskActionButtons(m.task, '')}</div>
+        </div>`;
+      }
+      return `<div class="bubble-row ${mine ? 'me' : ''}">
+        <div class="bubble">
+          <div class="bubble-meta">${mine ? 'You' : esc(m.from_name)} · ${fmtShort(m.created_at)}</div>
+          <div>${esc(m.body)}</div>
+          ${taskHtml}
+        </div>
+      </div>`;
+    }
+
+    function taskCardHtml(t, p, simple = false) {
+      const sub = simple ? '' : `<div class="small muted" style="margin-top:3px;">To: ${esc(t.assigned_to_name)} · By: ${esc(t.created_by_name)}</div>`;
+      return `<div class="list-item" style="padding:10px;">
+        <div class="row" style="align-items:center;">
+          <div style="font-weight:700; font-size:13px;">${esc(t.title)}</div>
+          ${taskStatusBadge(t.status)}
+        </div>
+        ${t.details && t.details !== t.title ? `<p style="margin-top:4px; font-size:12px;">${esc(t.details)}</p>` : ''}
+        ${sub}
+        <div class="small muted" style="margin-top:5px;">${t.due_date ? 'Due ' + esc(t.due_date) + ' · ' : ''}${t.priority === 'high' ? '<b style="color:var(--bad);">High priority</b>' : 'Normal priority'}</div>
+        <div class="actions" style="margin-top:6px;">${taskActionButtons(t, p)}</div>
+      </div>`;
+    }
+
+    async function sendMsg(ev, p) {
+      ev.preventDefault();
+      const st = msgState[p];
+      const msgEl = $(p + 'MsgSendMsg');
+      msgEl.textContent = '';
+      if (!st.person) { msgEl.className = 'error'; msgEl.textContent = 'Please select a person on the left first.'; return; }
+      const body = $(p + 'MsgBody').value.trim();
+      if (!body) return;
+      try {
+        await api('/api/messages', { method: 'POST', body: { to_kind: st.person.kind, to_id: st.person.id, body } });
+        $(p + 'MsgBody').value = '';
+        st.lastMsgSig = '';
+        await openChat(p, st.person.kind, st.person.id);
+      } catch (e) { msgEl.className = 'error'; msgEl.textContent = e.message; }
+    }
+
+    function onTaskPersonChange(p, silent = false) {
+      const val = $(p + 'TaskPersonSelect').value || '';
+      const [kind, idStr] = val.split(':');
+      const id = Number(idStr);
+      const st = msgState[p];
+      let person = st.dir ? st.dir.people.find(x => x.kind === kind && x.id === id) : null;
+      if (!person && st.person && st.person.kind === kind && st.person.id === id) person = st.person;
+      if ($(p + 'TaskTargetSub')) {
+        $(p + 'TaskTargetSub').textContent = person ? `To: ${person.name} (${person.dept_name || ''})` : 'Select a person to assign a task to them';
+      }
+      if (!silent && $(p + 'TaskFilter').value === 'conv') msgLoadTasks(p);
+    }
+
+    function focusAssignTask(p) {
+      const col = $(p + 'TaskCol');
+      if (col) col.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if ($(p + 'TaskTitle')) $(p + 'TaskTitle').focus();
+    }
+
+    async function assignTaskFromMsg(ev, p) {
+      ev.preventDefault();
+      const msgEl = $(p + 'TaskMsg');
+      msgEl.textContent = ''; msgEl.className = 'success';
+      const [toKind, idStr] = ($(p + 'TaskPersonSelect').value || '').split(':');
+      const toId = Number(idStr);
+      if (!toKind || !toId) { msgEl.className = 'error'; msgEl.textContent = 'Choose a person to assign this task to.'; return; }
+      try {
+        await api('/api/tasks', {
+          method: 'POST',
+          body: {
+            assigned_to_kind: toKind, assigned_to_id: toId,
+            title: $(p + 'TaskTitle').value.trim(),
+            details: $(p + 'TaskDetails').value.trim(),
+            due_date: $(p + 'TaskDue').value,
+            priority: $(p + 'TaskPriority').value,
+            post_message: $(p + 'TaskPostMsg').checked
+          }
+        });
+        msgEl.textContent = 'Task assigned successfully.';
+        $(p + 'TaskTitle').value = ''; $(p + 'TaskDetails').value = '';
+        await msgLoadTasks(p);
+        const st = msgState[p];
+        if (st.person && st.person.kind === toKind && st.person.id === toId) {
+          st.lastMsgSig = '';
+          await openChat(p, toKind, toId);
+        }
+        if (session && session.kind === 'staff') loadStaffHomeTasks();
+        toast('Task assigned.');
+      } catch (e) { msgEl.className = 'error'; msgEl.textContent = e.message; }
+    }
+
+    async function msgLoadTasks(p) {
+      if (!msgState[p].mounted || !$(p + 'TaskFilter')) return;
+      const f = $(p + 'TaskFilter').value || 'conv';
+      let qs = '';
+      if (f === 'conv') {
+        const val = $(p + 'TaskPersonSelect').value || '';
+        const [k, id] = val.split(':');
+        if (!k || !Number(id)) { $(p + 'TaskList').innerHTML = '<div class="empty">Select a person to view tasks with them.</div>'; return; }
+        qs = `?box=all&with_kind=${encodeURIComponent(k)}&with_id=${id}`;
+      } else {
+        qs = '?box=' + encodeURIComponent(f);
+      }
+      try {
+        const d = await api('/api/tasks' + qs);
+        updateMsgBadgesFromSummary(d.summary || {});
+        const rows = d.tasks || [];
+        $(p + 'TaskList').innerHTML = rows.length ? rows.map(t => taskCardHtml(t, p)).join('') : '<div class="empty">No tasks in this list.</div>';
+      } catch (e) { $(p + 'TaskList').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+    }
+
+    async function actOnTask(id, action) {
+      try {
+        const d = await api('/api/tasks/' + id + '/action', { method: 'POST', body: { action } });
+        updateMsgBadgesFromSummary(d.summary || {});
+        for (const p of ['sm', 'am']) {
+          const st = msgState[p];
+          if (st.mounted) {
+            await msgLoadTasks(p);
+            if (st.person) { st.lastMsgSig = ''; await openChat(p, st.person.kind, st.person.id, { soft: true }); }
+          }
+        }
+        if (session && session.kind === 'staff' && $('staffHomeTasksList')) loadStaffHomeTasks();
+        toast('Task updated.');
+      } catch (e) { alert(e.message); }
+    }
+
+    // ---------- Teacher Timetable (front page for teachers) ----------
+    async function loadMyTimetable(soft = false) {
+      if (!session || session.kind !== 'staff' || session.user.profile_key !== 'teaching') return;
+      try {
+        const dv = $('ttViewDate').value || todayStr();
+        if (!$('ttViewDate').value) $('ttViewDate').value = dv;
+        const d = await api('/api/my/timetable?date=' + encodeURIComponent(dv));
+        if (!d.is_teaching) return;
+
+        const isToday = d.date === d.today;
+        $('ttFrontTitle').textContent = (isToday ? "Today's Timetable" : 'Timetable — ' + d.date) + ' (' + d.day_name + ')';
+        $('ttFrontSub').textContent = `${session.user.name} · Primary timetable assigned by Admin / ACO / VP / Principal`;
+
+        // Count active teaching commitments today
+        const teachingSlots = (d.slots || []).filter(s => (s.regular && !s.sub_out) || s.sub_in).length;
+        $('staffTtBadge').textContent = teachingSlots;
+
+        if (d.absent_today) {
+          $('ttFrontBanner').innerHTML = `<div class="banner warn"><b>You are marked ABSENT on ${esc(d.date)}.</b> ${d.absence_note ? 'Note: ' + esc(d.absence_note) + '. ' : ''}Your regular classes are covered by substitutes (see below). Classes assigned to other teachers for you are shown under their timetables.</div>`;
+        } else if (d.sub_in_count > 0) {
+          $('ttFrontBanner').innerHTML = `<div class="banner good"><b>Substitution duty assigned:</b> You have <b>${d.sub_in_count}</b> substitution class(es) on this day in addition to your regular timetable. They are highlighted in green below.</div>`;
+        } else if (d.is_working_day) {
+          $('ttFrontBanner').innerHTML = `<div class="banner info">Regular timetable day: <b>${d.regular_count}</b> scheduled class period(s). ${isToday ? 'Any same-day substitutions from admin will appear here live.' : ''}</div>`;
+        } else {
+          $('ttFrontBanner').innerHTML = `<div class="banner info">Selected date is <b>${esc(d.day_name)}</b> (weekend). Switch to a weekday or check your weekly timetable below.</div>`;
+        }
+
+        $('ttDayBody').innerHTML = (d.slots || []).map(s => {
+          let regHtml = s.regular
+            ? `<b>${esc(s.regular.class_name || 'Class')}</b> · ${esc(s.regular.subject || '-')}${s.regular.room ? `<div class="small muted">Room: ${esc(s.regular.room)}</div>` : ''}`
+            : '<span class="muted">Free period</span>';
+
+          let todayHtml = '';
+          if (s.sub_in) {
+            const sub = s.sub_in;
+            const done = sub.status === 'done';
+            todayHtml = `<div class="tt-sub-in">
+              <div style="font-weight:700; color:#13724a; margin-bottom:4px;">SUBSTITUTION — Covering for ${esc(sub.absent_teacher_name)}</div>
+              <div><b>${esc(sub.class_name || s.regular?.class_name || 'Class')}</b> · ${esc(sub.subject || s.regular?.subject || '')}${sub.room ? ' · Room ' + esc(sub.room) : ''}</div>
+              <div class="actions" style="margin-top:6px;">
+                <span class="status ${done ? 's-done' : 's-warn'}">${done ? 'Completed' : 'Assigned to you'}</span>
+                ${!done ? `<button class="btn tiny good" onclick="markSubDone(${sub.id})">Mark substitution done</button>` : ''}
+              </div>
+            </div>`;
+          } else if (s.sub_out) {
+            const so = s.sub_out;
+            const cancelled = so.status === 'cancelled';
+            todayHtml = `<div class="tt-sub-out">
+              <div style="font-weight:700; color:#8a5800;">${cancelled ? 'Substitution cancelled' : 'Covered by ' + esc(so.substitute_name)}</div>
+              <div class="small muted" style="margin-top:3px;">${d.absent_today ? 'You are absent' : 'Absence cover'} · Status: ${esc(so.status)}</div>
+            </div>`;
+          } else if (d.absent_today && s.regular) {
+            todayHtml = `<div class="tt-sub-out"><span class="status s-bad">Uncovered — you are absent</span><div class="small muted" style="margin-top:4px;">Admin will assign a substitute for remaining slots.</div></div>`;
+          } else if (s.regular) {
+            todayHtml = `<div class="tt-cell-box"><span class="status s-done">Regular class</span> <span class="small muted" style="margin-left:4px;">${esc(s.start_time)}–${esc(s.end_time)}</span></div>`;
+          } else {
+            todayHtml = '<span class="muted small">No class scheduled</span>';
+          }
+
+          return `<tr>
+            <td style="text-align:left;"><b>${esc(s.label)}</b><div class="small muted">${esc(s.start_time)} – ${esc(s.end_time)}</div></td>
+            <td style="text-align:left;">${regHtml}</td>
+            <td style="text-align:left;">${todayHtml}</td>
+          </tr>`;
+        }).join('');
+
+        // Weekly primary timetable grid
+        const byKey = {};
+        (d.weekly || []).forEach(r => { byKey[r.day + '_' + r.period_no] = r; });
+        $('ttWeeklyGrid').innerHTML = `<table class="tt-table">
+          <thead><tr><th style="text-align:left; min-width:120px;">Period / Time</th>${d.days.map(day => `<th>${esc(day)}</th>`).join('')}</tr></thead>
+          <tbody>${(d.periods || []).map(p => `<tr>
+            <td style="text-align:left;"><b>${esc(p.label)}</b><div class="small muted">${esc(p.start_time)}–${esc(p.end_time)}</div></td>
+            ${d.days.map(day => {
+              const r = byKey[day + '_' + p.period_no];
+              return `<td>${r ? `<div class="tt-cell-box"><b>${esc(r.class_name)}</b><br>${esc(r.subject)}${r.room ? `<br><span class="muted small">${esc(r.room)}</span>` : ''}</div>` : '<span class="muted small">—</span>'}</td>`;
+            }).join('')}
+          </tr>`).join('')}</tbody>
+        </table>`;
+      } catch (e) {
+        if (!soft) toast(e.message);
+      }
+    }
+
+    function setTtToday() {
+      $('ttViewDate').value = todayStr();
+      loadMyTimetable();
+    }
+
+    async function markSubDone(id) {
+      try {
+        await api('/api/my/substitution/done', { method: 'POST', body: { id } });
+        toast('Substitution marked as done. Thank you!');
+        await loadMyTimetable();
+      } catch (e) { alert(e.message); }
+    }
+
+    // ---------- Admin: Primary Timetable Editor ----------
+    let adminTeachers = [];
+
+    function ensureTeacherSelects(teachers) {
+      if (Array.isArray(teachers)) adminTeachers = teachers;
+      const list = adminTeachers;
+      const opts = list.map(t => `<option value="${t.id}">${esc(t.name)} (${esc(t.user_id)})</option>`).join('');
+      for (const id of ['ttAdminTeacher', 'ttCopyFrom', 'planTeacher']) {
+        const el = $(id);
+        if (!el) continue;
+        const cur = el.value;
+        el.innerHTML = opts || '<option value="">No active teachers</option>';
+        if (cur && list.some(t => String(t.id) === String(cur))) el.value = cur;
+        else if (id === 'ttCopyFrom' && list.length > 1 && $('ttAdminTeacher') && el.value === $('ttAdminTeacher').value) el.value = String(list[1].id);
+      }
+    }
+
+    async function loadAdminTimetable() {
+      try {
+        const tid = Number($('ttAdminTeacher').value || 0);
+        const d = await api('/api/admin/timetable' + (tid ? '?teacher_id=' + tid : ''));
+        ensureTeacherSelects(d.teachers || []);
+        const teacherId = Number($('ttAdminTeacher').value || 0);
+        const byKey = {};
+        (d.weekly || []).forEach(r => { byKey[r.day + '_' + r.period_no] = r; });
+        $('ttAdminGrid').innerHTML = `<table class="tt-table">
+          <thead><tr><th style="text-align:left; min-width:115px;">Period / Time</th>${(d.days || []).map(day => `<th>${esc(day)}</th>`).join('')}</tr></thead>
+          <tbody>${(d.periods || []).map(p => `<tr>
+            <td style="text-align:left;"><b>${esc(p.label)}</b><div class="small muted">${esc(p.start_time)}–${esc(p.end_time)}</div></td>
+            ${(d.days || []).map(day => {
+              const r = byKey[day + '_' + p.period_no] || {};
+              return `<td style="min-width:115px;">
+                <input class="tt-in tt-c" data-day="${day}" data-p="${p.period_no}" value="${esc(r.class_name || '')}" placeholder="Class" />
+                <input class="tt-in tt-s" data-day="${day}" data-p="${p.period_no}" value="${esc(r.subject || '')}" placeholder="Subject" />
+                <input class="tt-in tt-r" data-day="${day}" data-p="${p.period_no}" value="${esc(r.room || '')}" placeholder="Room" />
+              </td>`;
+            }).join('')}
+          </tr>`).join('')}</tbody>
+        </table>`;
+        if (!teacherId) $('ttAdminMsg').textContent = 'Add active teachers under Teaching Staffs to assign timetables.';
+      } catch (e) { $('ttAdminMsg').className = 'error'; $('ttAdminMsg').textContent = e.message; }
+    }
+
+    async function saveAdminTimetable(ev) {
+      if (ev) ev.preventDefault();
+      const msgEl = $('ttAdminMsg');
+      msgEl.className = 'success';
+      const teacherId = Number($('ttAdminTeacher').value || 0);
+      if (!teacherId) { msgEl.className = 'error'; msgEl.textContent = 'Please select a teacher.'; return; }
+      const slots = [];
+      document.querySelectorAll('#ttAdminGrid .tt-c').forEach(cEl => {
+        const day = cEl.dataset.day, p = cEl.dataset.p;
+        const sEl = document.querySelector(`#ttAdminGrid .tt-s[data-day="${day}"][data-p="${p}"]`);
+        const rEl = document.querySelector(`#ttAdminGrid .tt-r[data-day="${day}"][data-p="${p}"]`);
+        slots.push({ day, period_no: Number(p), class_name: cEl.value.trim(), subject: sEl ? sEl.value.trim() : '', room: rEl ? rEl.value.trim() : '' });
+      });
+      try {
+        const d = await api('/api/admin/timetable', { method: 'POST', body: { teacher_id: teacherId, slots } });
+        msgEl.textContent = `Primary timetable saved (${d.count} class periods) and published to the teacher's front page.`;
+        toast('Primary timetable published.');
+      } catch (e) { msgEl.className = 'error'; msgEl.textContent = e.message; }
+    }
+
+    async function copyAdminTimetable() {
+      const fromId = Number($('ttCopyFrom').value || 0);
+      const toId = Number($('ttAdminTeacher').value || 0);
+      if (!fromId || !toId || fromId === toId) { alert('Choose a different source teacher to copy from.'); return; }
+      if (!confirm('Replace the current grid with the selected teacher\'s timetable? (You can still review before saving to server.)')) return;
+      try {
+        const d = await api('/api/admin/timetable?teacher_id=' + fromId);
+        const byKey = {};
+        (d.weekly || []).forEach(r => { byKey[r.day + '_' + r.period_no] = r; });
+        document.querySelectorAll('#ttAdminGrid .tt-c').forEach(cEl => {
+          const key = cEl.dataset.day + '_' + cEl.dataset.p;
+          const r = byKey[key] || {};
+          cEl.value = r.class_name || '';
+          const sEl = document.querySelector(`#ttAdminGrid .tt-s[data-day="${cEl.dataset.day}"][data-p="${cEl.dataset.p}"]`);
+          const rEl = document.querySelector(`#ttAdminGrid .tt-r[data-day="${cEl.dataset.day}"][data-p="${cEl.dataset.p}"]`);
+          if (sEl) sEl.value = r.subject || '';
+          if (rEl) rEl.value = r.room || '';
+        });
+        $('ttAdminMsg').className = 'help';
+        $('ttAdminMsg').textContent = 'Timetable copied into the editor grid. Click “Save Primary Timetable” to publish it to this teacher.';
+      } catch (e) { alert(e.message); }
+    }
+
+    function clearTtGrid() {
+      document.querySelectorAll('#ttAdminGrid .tt-c, #ttAdminGrid .tt-s, #ttAdminGrid .tt-r').forEach(el => { el.value = ''; });
+      $('ttAdminMsg').className = 'help';
+      $('ttAdminMsg').textContent = 'Grid cleared in editor. Click “Save Primary Timetable” to publish an empty/free timetable.';
+    }
+
+    // ---------- Admin: Absence & Substitution ----------
+    function jumpToSubFor(id) {
+      showAdminTab('substitution');
+      setTimeout(() => openSubPlanFor(id), 120);
+    }
+
+    function subSetToday() { $('subDate').value = todayStr(); loadSubTab(); }
+
+    async function loadSubTab() {
+      if (!$('subDate').value) $('subDate').value = todayStr();
+      await loadSubstitutionData();
+      await loadSubPlan();
+    }
+
+    function subStatusBadge(st) {
+      if (st === 'done') return '<span class="status s-done">Done</span>';
+      if (st === 'cancelled') return '<span class="status s-bad">Cancelled</span>';
+      return '<span class="status s-open">Assigned</span>';
+    }
+
+    async function loadSubstitutionData() {
+      const date = $('subDate').value || todayStr();
+      try {
+        const d = await api('/api/admin/substitutions?date=' + encodeURIComponent(date));
+        ensureTeacherSelects(d.teachers || []);
+        $('subDayLine').textContent = `${d.day_name} · ${d.date} · ${d.is_working_day ? 'Working day' : 'Non-working day (Sunday)'} · Current time: ${d.now_time}`;
+        $('subTeachersBody').innerHTML = (d.teachers || []).length ? d.teachers.map(t => `<tr>
+          <td><b>${esc(t.name)}</b><div class="small muted">${esc(t.user_id)}</div></td>
+          <td>${t.absent ? '<span class="status s-bad">Absent</span>' : '<span class="status s-done">Present</span>'}</td>
+          <td class="actions">
+            <button class="btn tiny ${t.absent ? '' : 'danger'}" onclick="markAbsence(${t.id}, ${t.absent ? 'false' : 'true'})">${t.absent ? 'Mark Present' : 'Mark Absent'}</button>
+            <button class="btn tiny" onclick="openSubPlanFor(${t.id})">Plan slots</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="3" class="empty">No active Teaching Staffs found.</td></tr>';
+
+        const activeSubs = (d.substitutions || []).filter(s => s.status === 'assigned').length;
+        if (date === todayStr() && $('adminSubBadge')) $('adminSubBadge').textContent = activeSubs;
+
+        $('subSummaryBody').innerHTML = (d.substitutions || []).length ? d.substitutions.map(s => `<tr>
+          <td><b>${esc(s.period_label)}</b><div class="small muted">${esc(s.start_time)}–${esc(s.end_time)}</div></td>
+          <td><div><b>${esc(s.class_name || '')}</b> ${esc(s.subject || '')}</div><div class="small muted">Absent: ${esc(s.absent_teacher_name)}</div><div class="small" style="color:#13724a; font-weight:600;">Cover: ${esc(s.substitute_teacher_name)}</div></td>
+          <td>${subStatusBadge(s.status)}</td>
+          <td class="actions">
+            ${s.status === 'assigned' ? `<button class="btn tiny good" onclick="subAction(${s.id},'done')">Done</button> <button class="btn tiny danger" onclick="subAction(${s.id},'cancel')">Cancel</button>` : `<button class="btn tiny" onclick="subAction(${s.id},'reopen')">Reopen</button>`}
+          </td>
+        </tr>`).join('') : '<tr><td colspan="4" class="empty">No substitutions recorded for this date.</td></tr>';
+
+        if (!$('planTeacher').value) {
+          const firstAbsent = (d.teachers || []).find(t => t.absent) || (d.teachers || [])[0];
+          if (firstAbsent) $('planTeacher').value = String(firstAbsent.id);
+        }
+      } catch (e) { toast(e.message); }
+    }
+
+    async function markAbsence(teacherId, absent) {
+      const date = $('subDate').value || todayStr();
+      try {
+        await api('/api/admin/absence', { method: 'POST', body: { teacher_id: teacherId, date, absent: !!absent } });
+        await loadSubstitutionData();
+        if (absent) {
+          $('planTeacher').value = String(teacherId);
+          $('planRange').value = 'remaining';
+          await loadSubPlan();
+          const card = $('planBody') ? $('planBody').closest('.card') : null;
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          toast('Teacher marked absent. Assign substitutes for remaining slots below.');
+        } else {
+          await loadSubPlan();
+          toast('Teacher marked present again.');
+        }
+      } catch (e) { alert(e.message); }
+    }
+
+    async function openSubPlanFor(teacherId) {
+      $('planTeacher').value = String(teacherId);
+      await loadSubPlan();
+      const card = $('planBody') ? $('planBody').closest('.card') : null;
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function loadSubPlan() {
+      if (!$('planTeacher') || !$('planBody')) return;
+      const teacherId = Number($('planTeacher').value || 0);
+      const date = $('subDate').value || todayStr();
+      if (!teacherId) { $('planBody').innerHTML = '<tr><td colspan="5" class="empty">Select a teacher to plan substitutions.</td></tr>'; return; }
+      const range = $('planRange').value || 'remaining';
+      const fp = range === 'remaining' ? 0 : (range === 'all' ? 1 : Number(range.slice(1)));
+      try {
+        const d = await api(`/api/admin/substitutions/plan?teacher_id=${teacherId}&date=${encodeURIComponent(date)}&from_period=${fp}`);
+        $('planSubTitle').textContent = `${d.teacher.name} · ${d.day_name} (${d.date}) · ${d.absent ? 'Marked ABSENT' : 'Not marked absent (you can still plan)'} · ${d.is_today ? 'Now: ' + d.now_time : 'Future/other date'}`;
+        const remCount = (d.rows || []).filter(r => r.remaining).length;
+        const hintEl = $('planHint');
+        if (hintEl) {
+          if (remCount === 0) {
+            hintEl.innerHTML = `<div class="banner warn" style="margin-bottom:10px;">
+              <b>No remaining slots in the selected range.</b> ${d.is_today ? `All periods for today (${esc(d.date)}) have already ended by current time <b>${esc(d.now_time)}</b>.` : 'Choose a wider range to assign cover.'}
+              To assign substitution cover for any slot of this day, switch to <b>All slots of the day</b>.
+              <div style="margin-top:8px;"><button type="button" class="btn small primary" onclick="setPlanRange('all')">Show All Slots of the Day</button></div>
+            </div>`;
+          } else {
+            hintEl.innerHTML = `<div class="small muted" style="margin-bottom:8px;">Showing <b>${remCount}</b> remaining slot(s) from Period ${d.from_period} onward${d.is_today && range === 'remaining' ? ' (based on current time ' + esc(d.now_time) + ')' : ''}. Use the range dropdown to include earlier periods if needed.</div>`;
+          }
+        }
+        $('planBody').innerHTML = (d.rows || []).map(r => {
+          const cur = r.substitution;
+          let opts = '<option value="">-- Choose substitute --</option>';
+          if (cur) opts += `<option value="${cur.substitute_teacher_id}">${esc(cur.substitute_name)} (current)</option>`;
+          opts += (r.free_teachers || []).map(ft => `<option value="${ft.id}">${esc(ft.name)} (free)</option>`).join('');
+          const freeCount = (r.free_teachers || []).length + (cur ? 1 : 0);
+
+          return `<tr style="${r.remaining && r.has_class ? '' : 'opacity:.72;'}">
+            <td style="text-align:left;"><b>${esc(r.label)}</b><div class="small muted">${esc(r.start_time)}–${esc(r.end_time)}</div></td>
+            <td style="text-align:left;">${r.has_class ? `<b>${esc(r.class_name)}</b> · ${esc(r.subject || '')}${r.room ? `<div class="small muted">Room: ${esc(r.room)}</div>` : ''}` : '<span class="muted small">Free period (no class)</span>'}</td>
+            <td>${r.remaining ? '<span class="status s-open">Remaining</span>' : (r.time_passed ? '<span class="status">Time passed</span>' : '<span class="status">Outside range</span>')}</td>
+            <td style="text-align:left;">
+              ${r.has_class && r.remaining ? `<select class="subPick" data-p="${r.period_no}" style="padding:7px 8px; font-size:12.5px;">${opts}</select><div class="small muted" style="margin-top:3px;">${freeCount} free teacher option(s)</div>` : '<span class="small muted">—</span>'}
+            </td>
+            <td style="text-align:left;">${cur ? `<div style="font-weight:600; color:#13724a;">${esc(cur.substitute_name)}</div><div style="margin-top:4px;">${subStatusBadge(cur.status)}</div>` : '<span class="small muted">None assigned</span>'}</td>
+          </tr>`;
+        }).join('');
+      } catch (e) {
+        $('planBody').innerHTML = `<tr><td colspan="5" class="empty">${esc(e.message)}</td></tr>`;
+      }
+    }
+
+    function setPlanRange(val) {
+      $('planRange').value = val;
+      loadSubPlan();
+    }
+
+    function autoFillSubs() {
+      let filled = 0;
+      document.querySelectorAll('#planBody .subPick').forEach(sel => {
+        if (sel.disabled) return;
+        if (!sel.value && sel.options.length > 1) { sel.selectedIndex = 1; filled++; }
+      });
+      $('planMsg').className = 'help';
+      $('planMsg').textContent = filled
+        ? `Auto-picked free teachers for ${filled} slot(s). Review the choices and click “Save Substitution Assignments”.`
+        : 'No new auto-picks needed (remaining class slots already have a substitute selected).';
+    }
+
+    async function saveSubPlan(ev) {
+      if (ev) ev.preventDefault();
+      const teacherId = Number($('planTeacher').value || 0);
+      const date = $('subDate').value || todayStr();
+      const items = [];
+      document.querySelectorAll('#planBody .subPick').forEach(sel => {
+        if (!sel.disabled && sel.value) items.push({ period_no: Number(sel.dataset.p), substitute_teacher_id: Number(sel.value) });
+      });
+      const msgEl = $('planMsg');
+      msgEl.textContent = '';
+      if (!items.length) { msgEl.className = 'error'; msgEl.textContent = 'Please choose at least one substitute teacher first.'; return; }
+      try {
+        const d = await api('/api/admin/substitution', { method: 'POST', body: { date, absent_teacher_id: teacherId, items } });
+        msgEl.className = 'success';
+        msgEl.textContent = `Saved ${d.assigned} substitution assignment(s). Teachers' timetables have been updated live.`;
+        await loadSubstitutionData();
+        await loadSubPlan();
+        toast('Substitutions assigned and published.');
+      } catch (e) { msgEl.className = 'error'; msgEl.textContent = e.message; }
+    }
+
+    async function subAction(id, action) {
+      try {
+        await api('/api/admin/substitution/action', { method: 'POST', body: { id, action } });
+        await loadSubstitutionData();
+        await loadSubPlan();
+        toast('Substitution updated.');
+      } catch (e) { alert(e.message); }
+    }
+
+    // ---------- Admin tabs & overview ----------
+    function showAdminTab(tab) {
+      document.querySelectorAll('[data-admin-tab]').forEach(b => b.classList.toggle('active', b.dataset.adminTab === tab));
+      document.querySelectorAll('.admin-tab').forEach(el => el.classList.add('hidden'));
+      const el = $('admin-tab-' + tab);
+      if (el) el.classList.remove('hidden');
+      if (tab === 'staff') loadStaffList();
+      if (tab === 'duties') loadDuties();
+      if (tab === 'announcements') loadAnnouncements();
+      if (tab === 'notes') loadAdminNotes();
+      if (tab === 'timetable') loadAdminTimetable();
+      if (tab === 'substitution') loadSubTab();
+      if (tab === 'messages') loadMsgWorkspace('am');
+      if (tab === 'leadership') loadLeadership();
+      if (tab === 'overview') loadOverview();
+    }
+
+    async function loadAdminAll() {
+      if (!$('dutyProfile').value && profiles[0]) $('dutyProfile').value = profiles[0].key;
+      await Promise.all([
+        loadOverview(), loadStaffList(), loadDuties(), loadAnnouncements(), loadAdminNotes(),
+        api('/api/admin/timetable').then(d => ensureTeacherSelects(d.teachers || [])).catch(() => {}),
+        refreshMsgBadgeOnly()
+      ]);
+    }
+
+    async function loadOverview() {
+      if (!session || session.kind !== 'admin') return;
+      try {
+        const [d, sub, lead] = await Promise.all([
+          api('/api/admin/summary'),
+          api('/api/admin/substitutions?date=' + encodeURIComponent(todayStr())).catch(() => null),
+          api('/api/admin/leadership').catch(() => null)
+        ]);
+        $('sumStaff').textContent = d.totals.staff || 0;
+        $('sumDuties').textContent = d.totals.duties || 0;
+        $('sumTasks').textContent = d.totals.openTasks || 0;
+        $('sumAbsences').textContent = d.totals.absencesToday || 0;
+        $('sumSubs').textContent = d.totals.subsToday || 0;
+        $('sumNotes').textContent = d.totals.openNotes || 0;
+        $('adminStaffCount').textContent = d.totals.staff || 0;
+        $('adminDutyCount').textContent = d.totals.duties || 0;
+        $('adminAnnCount').textContent = d.totals.announcements || 0;
+        $('adminNoteCount').textContent = d.totals.openNotes || 0;
+        if ($('adminSubBadge') && (sub && sub.date === todayStr())) $('adminSubBadge').textContent = d.totals.subsToday || 0;
+
+        const dutyByKey = {};
+        (d.duties || []).forEach(x => { dutyByKey[x.key] = x.active_duties || 0; });
+        $('overviewBody').innerHTML = (d.staff || []).map(r => `
+          <tr>
+            <td><b>${esc(r.display_name)}</b></td>
+            <td>${r.active_staff || 0}</td>
+            <td>${dutyByKey[r.key] || 0}</td>
+            <td class="actions">
+              <button class="btn small" onclick="jumpToStaff('${r.key}')">Staff</button>
+              <button class="btn small" onclick="jumpToDuties('${r.key}')">Duties</button>
+              ${r.key === 'teaching' ? `<button class="btn small" onclick="showAdminTab('timetable')">Timetable</button>` : ''}
+            </td>
+          </tr>`).join('') || '<tr><td colspan="4" class="empty">No data.</td></tr>';
+
+        if (sub) {
+          const abs = sub.teachers.filter(t => t.absent);
+          $('ovAbsenceBox').innerHTML = abs.length ? abs.map(t => {
+            const count = (sub.substitutions || []).filter(s => s.absent_teacher_id === t.id && s.status === 'assigned').length;
+            return `<div class="list-item"><div class="row" style="align-items:center;">
+              <div><b>${esc(t.name)}</b><div class="small muted">Absent today · ${count} active substitution(s) assigned</div></div>
+              <button class="btn small primary" onclick="jumpToSubFor(${t.id})">Plan slots</button>
+            </div></div>`;
+          }).join('') : '<div class="empty">No teacher absences marked today. Open Absence &amp; Substitution to mark an absent teacher.</div>';
+        }
+
+        if (lead) {
+          const notes = (lead.officeNotices || []).slice(0, 3);
+          $('ovOfficeNotices').innerHTML = notes.length ? notes.map(o => `
+            <div class="list-item" style="padding:10px;">
+              <span class="status s-open">${esc(o.office)}</span>
+              <div style="font-weight:700; margin-top:5px;">${esc(o.title)}</div>
+              <div class="small muted">${esc(o.message.slice(0, 120))}${o.message.length > 120 ? '…' : ''}</div>
+            </div>`).join('') : '<div class="empty">No office notices posted yet from ACO, VP or Principal.</div>';
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function jumpToStaff(key) { $('staffFilter').value = key; showAdminTab('staff'); }
+    function jumpToDuties(key) { $('dutyProfile').value = key; showAdminTab('duties'); loadDuties(); }
+
+    // ---------- Leadership (ACO / VP / Principal / Admin) ----------
+    async function loadLeadership() {
+      try {
+        const d = await api('/api/admin/leadership');
+        $('leadWhoPill').textContent = `Signed in: ${d.myName} (${ROLE_LABELS[d.myRole] || 'Admin'})`;
+        const officeMap = { admin: 'Admin Office', aco: 'ACO Office', vp: 'VP Office', principal: 'Principal Office' };
+        if (officeMap[d.myRole]) $('officeSel').value = officeMap[d.myRole];
+
+        const s = d.stats || {};
+        const offices = [
+          { name: 'Admin Office', role: 'admin', desc: 'Full school administration, staff accounts, profiles and coordination.', stat: `${s.activeStaff || 0} staff · ${s.openTasks || 0} open tasks`, actions: `<button class="btn tiny" onclick="showAdminTab('staff')">Manage Staff</button> <button class="btn tiny good" onclick="prepOfficeNotice('Admin Office')">Post Notice</button>` },
+          { name: 'ACO Office', role: 'aco', desc: 'Academic coordination: teacher timetables, absences and daily substitutions.', stat: `${s.teachers || 0} teachers · ${s.absencesToday || 0} absent today`, actions: `<button class="btn tiny" onclick="showAdminTab('timetable')">Timetable</button> <button class="btn tiny" onclick="showAdminTab('substitution')">Substitution</button> <button class="btn tiny good" onclick="prepOfficeNotice('ACO Office')">Post Notice</button>` },
+          { name: 'VP Office', role: 'vp', desc: 'Supervision, discipline, staff task assignment and substitution oversight.', stat: `${s.subsToday || 0} subs today · ${s.openNotes || 0} staff notes`, actions: `<button class="btn tiny" onclick="showAdminTab('messages')">Tasks</button> <button class="btn tiny good" onclick="prepOfficeNotice('VP Office')">Post Notice</button>` },
+          { name: 'Principal Office', role: 'principal', desc: 'School head office notices, leadership accounts and school-wide overview.', stat: `${s.activeAnnouncements || 0} active notices`, actions: `<button class="btn tiny" onclick="showAdminTab('overview')">Overview</button> <button class="btn tiny good" onclick="prepOfficeNotice('Principal Office')">Post Notice</button>` }
+        ];
+        $('leadOfficeCards').innerHTML = offices.map(o => `
+          <div class="card" style="margin-bottom:12px; border-color:${o.role === d.myRole ? '#1f6fb2' : 'var(--line)'};">
+            <div class="card-b" style="padding:13px;">
+              <div class="row" style="align-items:center; margin-bottom:6px;">
+                <b>${esc(o.name)}</b>
+                ${o.role === d.myRole ? '<span class="status s-done">Your office</span>' : ''}
+              </div>
+              <p class="small muted" style="min-height:50px; line-height:1.4;">${esc(o.desc)}</p>
+              <div class="small" style="font-weight:700; margin-bottom:8px; color:var(--primary);">${esc(o.stat)}</div>
+              <div class="actions">${o.actions}</div>
+            </div>
+          </div>`).join('');
+
+        $('officeNoticesList').innerHTML = (d.officeNotices || []).length ? d.officeNotices.map(o => {
+          const p = profiles.find(x => x.key === o.profile_key);
+          return `<div class="list-item">
+            <div class="row"><span class="status s-open">${esc(o.office)}</span><span class="status ${o.priority === 'important' ? 's-bad' : ''}">${o.priority === 'important' ? 'Important' : 'Notice'}</span></div>
+            <h4 style="margin-top:6px;">${esc(o.title)}</h4>
+            <p>${esc(o.message)}</p>
+            <div class="small muted" style="margin-top:6px;">To: ${esc(p ? p.display_name : 'All profiles')} · ${fmt(o.created_at)}</div>
+          </div>`;
+        }).join('') : '<div class="empty">No office notices published yet.</div>';
+
+        $('leadAccountsBody').innerHTML = (d.accounts || []).map(a => `<tr>
+          <td><b>${esc(a.name)}</b></td>
+          <td><select onchange="changeLeadRole(${a.id}, this.value)" style="padding:5px 7px; font-size:12px; width:auto;">
+            ${['admin','aco','vp','principal'].map(r => `<option value="${r}" ${a.role === r ? 'selected' : ''}>${ROLE_LABELS[r]}</option>`).join('')}
+          </select></td>
+          <td><code>${esc(a.username)}</code></td>
+          <td>${a.active ? '<span class="status s-done">Active</span>' : '<span class="status s-bad">Inactive</span>'}</td>
+          <td class="actions">
+            <button class="btn tiny" onclick="resetLeadPassword(${a.id}, '${esc(a.username)}')">Reset password</button>
+            ${session.admin.id === a.id ? '<span class="small muted">You</span>' : `<button class="btn tiny ${a.active ? 'danger' : 'good'}" onclick="toggleLeadAccount(${a.id}, ${a.active ? 0 : 1})">${a.active ? 'Deactivate' : 'Activate'}</button>`}
+          </td>
+        </tr>`).join('');
+      } catch (e) { console.error(e); }
+    }
+
+    function prepOfficeNotice(office) {
+      $('officeSel').value = office;
+      $('officeTitle').focus();
+      $('officeTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function openLeadershipOffice(office) {
+      showAdminTab('leadership');
+      setTimeout(() => prepOfficeNotice(office), 200);
+    }
+
+    async function postOfficeNotice(ev) {
+      ev.preventDefault();
+      $('officeMsg').textContent = ''; $('officeMsg').className = 'success';
+      try {
+        await api('/api/admin/office-notice', {
+          method: 'POST',
+          body: { office: $('officeSel').value, profile_key: $('officeProfile').value, title: $('officeTitle').value.trim(), message: $('officeMessage').value.trim(), priority: $('officePriority').value }
+        });
+        $('officeTitle').value = ''; $('officeMessage').value = '';
+        $('officeMsg').textContent = 'Office notice published to staff announcements.';
+        await loadLeadership();
+        loadAnnouncements();
+        toast('Office notice published.');
+      } catch (e) { $('officeMsg').className = 'error'; $('officeMsg').textContent = e.message; }
+    }
+
+    async function createLeadAccount(ev) {
+      ev.preventDefault();
+      $('leadMsg').textContent = ''; $('leadMsg').className = 'success';
+      try {
+        await api('/api/admin/leadership/accounts', {
+          method: 'POST',
+          body: { name: $('leadName').value.trim(), role: $('leadRole').value, username: $('leadUser').value.trim(), password: $('leadPass').value }
+        });
+        $('leadName').value = ''; $('leadUser').value = ''; $('leadPass').value = '';
+        $('leadMsg').textContent = 'Leadership account created. They can sign in via Admin / ACO / VP / Principal Login.';
+        await loadLeadership();
+        toast('Account added.');
+      } catch (e) { $('leadMsg').className = 'error'; $('leadMsg').textContent = e.message; }
+    }
+
+    async function toggleLeadAccount(id, active) {
+      try { await api('/api/admin/leadership/accounts/' + id, { method: 'PATCH', body: { active } }); await loadLeadership(); }
+      catch (e) { alert(e.message); }
+    }
+
+    async function changeLeadRole(id, role) {
+      try { await api('/api/admin/leadership/accounts/' + id, { method: 'PATCH', body: { role } }); await loadLeadership(); toast('Role updated.'); }
+      catch (e) { alert(e.message); loadLeadership(); }
+    }
+
+    async function resetLeadPassword(id, label) {
+      const pw = prompt('Enter new password for ' + label + ' (min 4 characters):');
+      if (!pw) return;
+      try { await api('/api/admin/leadership/accounts/' + id, { method: 'PATCH', body: { password: pw } }); toast('Password updated.'); }
+      catch (e) { alert(e.message); }
+    }
+
+    // ---------- Staff accounts management ----------
+    async function loadStaffList() {
+      if (!session || session.kind !== 'admin') return;
+      const key = $('staffFilter').value;
+      const d = await api('/api/admin/staff' + (key ? '?profile_key=' + encodeURIComponent(key) : ''));
+      const rows = d.staff || [];
+      staffCache = rows;
+      $('staffBody').innerHTML = rows.length ? rows.map(s => `
+        <tr>
+          <td><b>${esc(s.name)}</b><div class="small muted">Created: ${fmt(s.created_at)}</div></td>
+          <td>${esc(s.profile_name)}</td>
+          <td><code>${esc(s.user_id)}</code></td>
+          <td>${s.active ? '<span class="status s-done">Active</span>' : '<span class="status s-bad">Inactive</span>'}</td>
+          <td class="actions">
+            <button class="btn small" onclick="editStaffById(${s.id})">Edit</button>
+            <button class="btn small" onclick="resetPasswordById(${s.id})">Reset password</button>
+            <button class="btn small ${s.active ? 'danger' : 'good'}" onclick="toggleStaff(${s.id}, ${s.active ? 0 : 1})">${s.active ? 'Deactivate' : 'Activate'}</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="5" class="empty">No staff accounts found.</td></tr>';
+    }
+
+    async function createStaff(ev) {
+      ev.preventDefault();
+      $('staffMsg').textContent = ''; $('staffMsg').className = 'success';
+      try {
+        await api('/api/admin/staff', { method: 'POST', body: {
+          profile_key: $('staffProfile').value, name: $('staffName').value.trim(), user_id: $('staffUserId').value.trim(), password: $('staffPassword').value
+        }});
+        $('staffMsg').textContent = 'Staff account created. Share the User ID and Password with the staff member.';
+        $('staffName').value = ''; $('staffUserId').value = ''; $('staffPassword').value = '';
+        await loadStaffList(); await loadOverview();
+        adminTeachers = [];
+        const d = await api('/api/admin/timetable');
+        adminTeachers = [];
+        ensureTeacherSelects(d.teachers || []);
+      } catch (e) { $('staffMsg').textContent = e.message; $('staffMsg').className = 'error'; }
+    }
+
+    async function resetPassword(id, name) {
+      const pw = prompt('Enter new password for ' + name + ' (min 4 chars):');
+      if (!pw) return;
+      try { await api('/api/admin/staff/' + id, { method: 'PATCH', body: { password: pw } }); toast('Password updated for ' + name); }
+      catch (e) { alert(e.message); }
+    }
+
+    async function toggleStaff(id, active) {
+      try { await api('/api/admin/staff/' + id, { method: 'PATCH', body: { active } }); await loadStaffList(); await loadOverview(); const d = await api('/api/admin/timetable'); ensureTeacherSelects(d.teachers || []); }
+      catch (e) { alert(e.message); }
+    }
+
+    function editStaffById(id) { const s = staffCache.find(x => x.id === id); if (s) editStaff(s); }
+    function resetPasswordById(id) { const s = staffCache.find(x => x.id === id); if (s) resetPassword(s.id, s.name); }
+
+    async function editStaff(s) {
+      const name = prompt('Edit name:', s.name); if (name === null) return;
+      const userId = prompt('Edit User ID:', s.user_id); if (userId === null) return;
+      try { await api('/api/admin/staff/' + s.id, { method: 'PATCH', body: { name: name.trim(), user_id: userId.trim() } }); await loadStaffList(); }
+      catch (e) { alert(e.message); }
+    }
+
+    // ---------- Duties ----------
+    function resetDutyForm() {
+      $('dutyId').value = ''; $('dutyTitle').value = ''; $('dutyDesc').value = ''; $('dutyOrder').value = '10'; $('dutyActive').value = '1';
+      $('dutySaveBtn').textContent = 'Add duty'; $('dutyMsg').textContent = '';
+    }
+
+    async function loadDuties() {
+      const key = $('dutyProfile').value || (profiles[0] && profiles[0].key);
+      if (!key) return;
+      const p = profiles.find(x => x.key === key);
+      $('dutiesTitle').textContent = 'Primary duties — ' + (p ? p.display_name : '');
+      const d = await api('/api/admin/duties?profile_key=' + encodeURIComponent(key));
+      const rows = d.duties || [];
+      dutyCache = rows;
+      $('dutyList').innerHTML = rows.length ? rows.map((r, i) => `
+        <div class="list-item">
+          <div class="row">
+            <div><h4>${i + 1}. ${esc(r.title)} <span class="small muted">(#${r.sort_order})</span></h4><p>${esc(r.description || '')}</p></div>
+            <div class="actions">
+              <span class="status ${r.active ? 's-done' : 's-bad'}">${r.active ? 'Active' : 'Inactive'}</span>
+              <button class="btn small" onclick="editDutyById(${r.id})">Edit</button>
+              <button class="btn small" onclick="toggleDuty(${r.id}, ${r.active ? 0 : 1})">${r.active ? 'Disable' : 'Enable'}</button>
+              <button class="btn small danger" onclick="deleteDuty(${r.id})">Delete</button>
+            </div>
+          </div>
+        </div>`).join('') : '<div class="empty">No duties for this profile yet. Add the first duty.</div>';
+    }
+
+    function editDutyById(id) { const r = dutyCache.find(x => x.id === id); if (r) editDuty(r); }
+
+    function editDuty(r) {
+      $('dutyId').value = r.id; $('dutyProfile').value = r.profile_key; $('dutyTitle').value = r.title || ''; $('dutyDesc').value = r.description || '';
+      $('dutyOrder').value = r.sort_order || 10; $('dutyActive').value = r.active ? '1' : '0';
+      $('dutySaveBtn').textContent = 'Update duty';
+      $('dutyMsg').textContent = 'Editing duty #' + r.id + '.'; $('dutyMsg').className = 'help';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function saveDuty(ev) {
+      ev.preventDefault();
+      $('dutyMsg').textContent = ''; $('dutyMsg').className = 'success';
+      const id = $('dutyId').value;
+      const body = { profile_key: $('dutyProfile').value, title: $('dutyTitle').value.trim(), description: $('dutyDesc').value.trim(), sort_order: Number($('dutyOrder').value || 10), active: $('dutyActive').value === '1' ? 1 : 0 };
+      try {
+        if (id) await api('/api/admin/duties/' + id, { method: 'PATCH', body });
+        else await api('/api/admin/duties', { method: 'POST', body });
+        $('dutyMsg').textContent = id ? 'Duty updated.' : 'Duty added.';
+        if (!id) { $('dutyTitle').value = ''; $('dutyDesc').value = ''; } else resetDutyForm();
+        await loadDuties(); await loadOverview();
+      } catch (e) { $('dutyMsg').textContent = e.message; $('dutyMsg').className = 'error'; }
+    }
+
+    async function toggleDuty(id, active) {
+      try { await api('/api/admin/duties/' + id, { method: 'PATCH', body: { active } }); await loadDuties(); await loadOverview(); } catch (e) { alert(e.message); }
+    }
+    async function deleteDuty(id) {
+      if (!confirm('Delete this duty?')) return;
+      try { await api('/api/admin/duties/' + id, { method: 'DELETE' }); await loadDuties(); await loadOverview(); } catch (e) { alert(e.message); }
+    }
+
+    // ---------- Announcements & Notes ----------
+    async function loadAnnouncements() {
+      if (!session || session.kind !== 'admin') return;
+      const d = await api('/api/admin/announcements');
+      const rows = d.announcements || [];
+      $('annBody').innerHTML = rows.length ? rows.map(a => `
+        <tr>
+          <td>
+            ${a.office ? `<span class="status s-open" style="margin-bottom:4px;">${esc(a.office)}</span>` : ''}
+            <b>${esc(a.title)}</b><div class="small muted">${esc(a.message)}</div><div class="small muted">${fmt(a.created_at)}</div>
+          </td>
+          <td>${esc(a.profile_name || 'All profiles')}</td>
+          <td>${a.active ? '<span class="status s-done">Active</span>' : '<span class="status">Hidden</span>'}</td>
+          <td class="actions">
+            <button class="btn small" onclick="toggleAnn(${a.id}, ${a.active ? 0 : 1})">${a.active ? 'Hide' : 'Show'}</button>
+            <button class="btn small danger" onclick="deleteAnn(${a.id})">Delete</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="4" class="empty">No announcements yet.</td></tr>';
+    }
+
+    async function createAnnouncement(ev) {
+      ev.preventDefault();
+      $('annMsg').textContent = ''; $('annMsg').className = 'success';
+      try {
+        await api('/api/admin/announcements', { method: 'POST', body: { profile_key: $('annProfile').value, title: $('annTitle').value.trim(), message: $('annMessage').value.trim(), priority: $('annPriority').value } });
+        $('annTitle').value = ''; $('annMessage').value = '';
+        $('annMsg').textContent = 'Announcement posted.';
+        await loadAnnouncements(); await loadOverview();
+      } catch (e) { $('annMsg').textContent = e.message; $('annMsg').className = 'error'; }
+    }
+
+    async function toggleAnn(id, active) {
+      try { await api('/api/admin/announcements/' + id, { method: 'PATCH', body: { active } }); await loadAnnouncements(); await loadOverview(); } catch (e) { alert(e.message); }
+    }
+    async function deleteAnn(id) {
+      if (!confirm('Delete this announcement?')) return;
+      try { await api('/api/admin/announcements/' + id, { method: 'DELETE' }); await loadAnnouncements(); await loadOverview(); } catch (e) { alert(e.message); }
+    }
+
+    async function loadAdminNotes() {
+      if (!session || session.kind !== 'admin') return;
+      const status = $('noteStatusFilter').value;
+      const d = await api('/api/admin/notes' + (status ? '?status=' + encodeURIComponent(status) : ''));
+      const rows = d.notes || [];
+      $('adminNotesBody').innerHTML = rows.length ? rows.map(n => `
+        <tr>
+          <td><b>${esc(n.staff_name)}</b><div class="small muted">${esc(n.user_id)} · ${esc(n.profile_name)}</div></td>
+          <td>${esc(n.note)}</td>
+          <td class="small">${fmt(n.created_at)}</td>
+          <td>${n.status === 'resolved' ? '<span class="status s-done">Resolved</span>' : '<span class="status s-warn">Open</span>'}</td>
+          <td class="actions">
+            <button class="btn small ${n.status === 'resolved' ? '' : 'good'}" onclick="setNoteStatus(${n.id}, '${n.status === 'resolved' ? 'open' : 'resolved'}')">${n.status === 'resolved' ? 'Reopen' : 'Mark resolved'}</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="5" class="empty">No staff notes in this view.</td></tr>';
+    }
+
+    async function setNoteStatus(id, status) {
+      try { await api('/api/admin/notes/' + id, { method: 'PATCH', body: { status } }); await loadAdminNotes(); await loadOverview(); }
+      catch (e) { alert(e.message); }
+    }
+
+    // ---------- Live updates (SSE + gentle polling fallback) ----------
+    let evtSource = null, pollTimer = null;
+    const liveTimers = {};
+
+    function isStaffMsgVisible() { return session && session.kind === 'staff' && !$('staff-tab-messages').classList.contains('hidden') && $('view-staff').classList.contains('active'); }
+    function isAdminMsgVisible() { return session && session.kind === 'admin' && !$('admin-tab-messages').classList.contains('hidden') && $('view-admin').classList.contains('active'); }
+
+    function scheduleLiveRefresh(scope) {
+      if (liveTimers[scope]) clearTimeout(liveTimers[scope]);
+      liveTimers[scope] = setTimeout(() => { delete liveTimers[scope]; onLiveRefresh(scope); }, 350);
+    }
+
+    function plannerSelectFocused() {
+      const ae = document.activeElement;
+      return ae && (ae.tagName === 'SELECT' || ae.tagName === 'INPUT') && ($('planBody') && $('planBody').contains(ae) || $('ttAdminGrid') && $('ttAdminGrid').contains(ae));
+    }
+
+    async function onLiveRefresh(scope) {
+      if (!session) return;
+      try {
+        if (scope === 'messages' || scope === 'all') {
+          await refreshMsgBadgeOnly();
+          if (isStaffMsgVisible()) { await refreshMsgConvsOnly('sm'); const st = msgState.sm; if (st.person) await openChat('sm', st.person.kind, st.person.id, { soft: true }); }
+          if (isAdminMsgVisible()) { await refreshMsgConvsOnly('am'); const st = msgState.am; if (st.person) await openChat('am', st.person.kind, st.person.id, { soft: true }); }
+        }
+        if (scope === 'tasks' || scope === 'all') {
+          for (const p of ['sm', 'am']) {
+            const st = msgState[p];
+            if (st.mounted) {
+              await msgLoadTasks(p);
+              if (st.person) { st.lastMsgSig = ''; await openChat(p, st.person.kind, st.person.id, { soft: true }); }
+            }
+          }
+          if (session.kind === 'staff' && $('staffHomeTasksList')) loadStaffHomeTasks();
+          if (session.kind === 'admin' && !$('admin-tab-overview').classList.contains('hidden')) loadOverview();
+        }
+        if (scope === 'timetable' || scope === 'all') {
+          if (session.kind === 'staff' && session.user.profile_key === 'teaching' && $('view-staff').classList.contains('active') && !$('staff-tab-timetable').classList.contains('hidden')) {
+            await loadMyTimetable(true);
+          }
+          if (session.kind === 'admin' && $('view-admin').classList.contains('active') && !$('admin-tab-substitution').classList.contains('hidden') && !plannerSelectFocused()) {
+            await loadSubstitutionData();
+          }
+        }
+        if (scope === 'announcements') {
+          if (session.kind === 'staff' && $('view-staff').classList.contains('active') && !$('staff-tab-announcements').classList.contains('hidden')) loadStaffHome();
+          if (session.kind === 'admin' && !$('admin-tab-announcements').classList.contains('hidden')) loadAnnouncements();
+        }
+        if (scope === 'directory') {
+          if (isStaffMsgVisible()) loadMsgWorkspace('sm');
+          if (isAdminMsgVisible()) loadMsgWorkspace('am');
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    function startLiveEvents() {
+      stopLiveEvents();
+      if (typeof EventSource !== 'undefined') {
+        try {
+          evtSource = new EventSource('/api/events');
+          evtSource.addEventListener('update', (ev) => {
+            let data = {};
+            try { data = JSON.parse(ev.data || '{}'); } catch {}
+            scheduleLiveRefresh(data.scope || 'all');
+          });
+        } catch {}
+      }
+      pollTimer = setInterval(() => {
+        if (!session || document.hidden) return;
+        refreshMsgBadgeOnly();
+        if (isStaffMsgVisible() && msgState.sm.person) openChat('sm', msgState.sm.person.kind, msgState.sm.person.id, { soft: true });
+        if (isAdminMsgVisible() && msgState.am.person) openChat('am', msgState.am.person.kind, msgState.am.person.id, { soft: true });
+        if (session.kind === 'staff' && session.user.profile_key === 'teaching' && $('view-staff').classList.contains('active') && !$('staff-tab-timetable').classList.contains('hidden')) loadMyTimetable(true);
+      }, 15000);
+    }
+
+    function stopLiveEvents() {
+      if (evtSource) { try { evtSource.close(); } catch {} evtSource = null; }
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      Object.keys(liveTimers).forEach(k => { clearTimeout(liveTimers[k]); delete liveTimers[k]; });
+    }
+
+    // ---------- Init ----------
+    async function init() {
+      await loadProfiles();
+      try {
+        const me = await api('/api/me');
+        if (me && me.kind === 'admin') {
+          session = { kind: 'admin', admin: me.admin };
+          setTopForSession();
+          await loadAdminAll();
+          showAdminTab('overview');
+          showPage('view-admin');
+          startLiveEvents();
+        } else if (me && me.kind === 'staff') {
+          session = { kind: 'staff', user: me.user };
+          setTopForSession();
+          await loadStaffHome();
+          showStaffTab(me.user.profile_key === 'teaching' ? 'timetable' : 'duties');
+          showPage('view-staff');
+          startLiveEvents();
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    init();
+  </script>
+</body>
+</html>
