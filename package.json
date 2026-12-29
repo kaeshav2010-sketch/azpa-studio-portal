@@ -1,0 +1,14 @@
+{
+  "name": "azpa-studio-portal",
+  "version": "2.0.0",
+  "private": true,
+  "description": "AZPA Studio Staff Connect portal (5 staff profiles + shared Admin/ACO/VP/Principal section, messaging with task assignment, primary timetables and daily substitution).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}
