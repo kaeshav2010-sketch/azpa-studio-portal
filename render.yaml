@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: azpa-studio-portal
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 24.20.0
