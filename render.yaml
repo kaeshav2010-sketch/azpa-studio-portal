@@ -11,3 +11,16 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 24.20.0
+      # URL of the deployed Student Connect service (internal Render hostname is fastest, public URL also works).
+      - key: STUDENT_PORTAL_URL
+        sync: false
+      # Public browser URL of the Student Connect site (used by the "Open Student Login Page" button).
+      - key: STUDENT_PORTAL_PUBLIC_URL
+        sync: false
+      # Required: use the SAME value as STUDENT_BRIDGE_KEY on the azpa-student-portal service.
+      - key: STUDENT_BRIDGE_KEY
+        sync: false
+      # Recommended on Render: mount a persistent disk and point PORTAL_DB to it so staff/admin data survives deploys.
+      # Example mount: /var/data   PORTAL_DB=/var/data/portal.db
+      - key: PORTAL_DB
+        sync: false

@@ -378,11 +378,22 @@ function notFound(res) { send(res, 404, { error: 'Not found' }); }
 function bad(res, msg) { send(res, 400, { error: msg }); }
 function unauthorized(res) { send(res, 401, { error: 'Unauthorized' }); }
 
-function readBody(req) {
+function readBody(req, maxBytes = 30 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', chunk => { data += chunk; if (data.length > 1e6) { reject(new Error('Body too large')); req.destroy(); } });
-    req.on('end', () => { if (!data) return resolve({}); try { resolve(JSON.parse(data)); } catch { reject(new Error('Invalid JSON')); } });
+    const chunks = [];
+    let total = 0;
+    let tooBig = false;
+    req.on('data', chunk => {
+      if (tooBig) return;
+      total += chunk.length;
+      if (total > maxBytes) { tooBig = true; chunks.length = 0; return; }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (tooBig) { const e = new Error('Upload too large. Maximum total size per assignment is 20 MB.'); e.status = 413; return reject(e); }
+      if (!chunks.length) return resolve({});
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { reject(new Error('Invalid JSON')); }
+    });
     req.on('error', reject);
   });
 }
@@ -595,6 +606,113 @@ function serveStatic(req, res, pathname) {
     res.end(data);
   });
 }
+
+// ---------- Student Connect bridge (Student app runs separately on port 3012) ----------
+const STUDENT_PORTAL_URL = process.env.STUDENT_PORTAL_URL || 'http://127.0.0.1:3012';
+const STUDENT_PORTAL_PUBLIC_URL = process.env.STUDENT_PORTAL_PUBLIC_URL || 'http://localhost:3012';
+const STUDENT_BRIDGE_KEY = process.env.STUDENT_BRIDGE_KEY || 'azpa-local-student-bridge-2027';
+
+function callStudentBridge(bridgePath, method = 'GET', payload) {
+  return new Promise((resolve, reject) => {
+    let target;
+    try { target = new URL(STUDENT_PORTAL_URL); } catch { return reject(new Error('Invalid Student Portal URL configuration.')); }
+    const bodyStr = payload !== undefined ? JSON.stringify(payload) : null;
+    const client = target.protocol === 'https:' ? require('https') : http;
+    const opts = {
+      hostname: target.hostname,
+      port: Number(target.port || (target.protocol === 'https:' ? 443 : 80)),
+      path: bridgePath,
+      method,
+      timeout: 30000,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-bridge-key': STUDENT_BRIDGE_KEY,
+        ...(bodyStr ? { 'Content-Length': Buffer.byteLength(bodyStr) } : {})
+      }
+    };
+    const r = client.request(opts, resp => {
+      let data = '';
+      resp.on('data', c => { data += c; if (data.length > 5e6) resp.destroy(); });
+      resp.on('end', () => {
+        let parsed = {};
+        try { parsed = data ? JSON.parse(data) : {}; } catch {}
+        if (resp.statusCode >= 200 && resp.statusCode < 300) return resolve(parsed);
+        const err = new Error(parsed.error || ('Student Portal request failed (' + resp.statusCode + ')'));
+        err.status = resp.statusCode;
+        reject(err);
+      });
+    });
+    r.on('timeout', () => { r.destroy(new Error('timeout')); });
+    r.on('error', (e) => {
+      const configured = STUDENT_PORTAL_URL || 'the configured Student Portal URL';
+      const err = new Error(e.message && /timeout/i.test(e.message)
+        ? `Student Portal connection timed out (${configured}). Please make sure Student Connect is running and STUDENT_PORTAL_URL is correct.`
+        : `Student Portal is not reachable (${configured}). Please make sure Student Connect is deployed/running and STUDENT_PORTAL_URL is correct.`);
+      err.status = 502;
+      reject(err);
+    });
+    if (bodyStr) r.write(bodyStr);
+    r.end();
+  });
+}
+
+// Stream an assignment attachment from Student Connect to authorized staff on port 3010
+function proxyStudentFile(res, fileId) {
+  return new Promise((resolve, reject) => {
+    let target;
+    try { target = new URL(STUDENT_PORTAL_URL); } catch { return reject(new Error('Invalid Student Portal URL configuration.')); }
+    const client = target.protocol === 'https:' ? require('https') : http;
+    const r = client.request({
+      hostname: target.hostname,
+      port: Number(target.port || (target.protocol === 'https:' ? 443 : 80)),
+      path: '/api/bridge/files/' + encodeURIComponent(String(fileId)),
+      method: 'GET',
+      timeout: 30000,
+      headers: { 'x-bridge-key': STUDENT_BRIDGE_KEY }
+    }, resp => {
+      if (resp.statusCode !== 200) {
+        let d = '';
+        resp.on('data', c => { d += c; });
+        resp.on('end', () => {
+          let parsed = {}; try { parsed = JSON.parse(d); } catch {}
+          if (!res.headersSent) res.writeHead(resp.statusCode || 404, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: parsed.error || 'File not found.' }));
+          resolve();
+        });
+        return;
+      }
+      const headers = { 'X-Content-Type-Options': 'nosniff' };
+      ['content-type', 'content-length', 'content-disposition'].forEach(h => { if (resp.headers[h]) headers[h] = resp.headers[h]; });
+      res.writeHead(200, headers);
+      resp.pipe(res);
+      resp.on('end', resolve);
+    });
+    r.on('timeout', () => r.destroy(new Error('timeout')));
+    r.on('error', () => {
+      if (!res.headersSent) {
+        res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'Could not reach Student Portal to download the file.' }));
+      }
+      resolve();
+    });
+    r.end();
+  });
+}
+
+function canPostToStudents(session) {
+  if (!session) return false;
+  if (session.kind === 'admin') return ['admin', 'aco', 'vp', 'principal'].includes(session.admin.role || 'admin');
+  if (session.kind === 'staff') return session.user.profile_key === 'teaching';
+  return false;
+}
+function studentPortalActor(session) {
+  if (session.kind === 'admin') {
+    const role = session.admin.role || 'admin';
+    return { kind: 'admin', id: session.admin.id, name: session.admin.name || ADMIN_ROLE_LABELS[role] || 'Admin', role, role_label: ADMIN_ROLE_LABELS[role] || 'Admin' };
+  }
+  return { kind: 'staff', id: session.user.id, name: session.user.name, role: 'teacher', role_label: 'Teacher' };
+}
+function isLeadershipAdmin(session) { return !!(session && session.kind === 'admin' && (session.admin.role || 'admin') === 'admin'); }
 
 async function handleApi(req, res, url) {
   const method = req.method;
@@ -898,6 +1016,62 @@ async function handleApi(req, res, url) {
     db.prepare("UPDATE substitutions SET status='done', completed_at=datetime('now','localtime'), updated_at=datetime('now','localtime') WHERE id=?").run(id);
     broadcastUpdate('timetable');
     return send(res, 200, { ok: true });
+  }
+
+  // Student Portal: post assignments, notices and messages to students (forwarded to Student Connect on port 3012)
+  if (pathname.startsWith('/api/student-portal/')) {
+    if (!session) return unauthorized(res);
+    if (!canPostToStudents(session)) return send(res, 403, { error: 'Only Admin, ACO, VP, Principal and Teaching Staff can post to the Student Portal.' });
+    const actorPayload = studentPortalActor(session);
+    try {
+      if (method === 'GET' && pathname === '/api/student-portal/overview') {
+        const d = await callStudentBridge('/api/bridge/overview', 'GET');
+        return send(res, 200, { ...d, can_manage_students: isLeadershipAdmin(session), student_url: STUDENT_PORTAL_PUBLIC_URL });
+      }
+      const spFileDl = pathname.match(/^\/api\/student-portal\/files\/(\d+)$/);
+      if (method === 'GET' && spFileDl) {
+        return await proxyStudentFile(res, spFileDl[1]);
+      }
+      if (method === 'POST' && pathname === '/api/student-portal/assignments') {
+        const b = await readBody(req);
+        return send(res, 200, await callStudentBridge('/api/bridge/assignments', 'POST', { ...b, actor: actorPayload }));
+      }
+      const spDelAsg = pathname.match(/^\/api\/student-portal\/assignments\/(\d+)$/);
+      if (method === 'DELETE' && spDelAsg) {
+        return send(res, 200, await callStudentBridge('/api/bridge/assignments/' + spDelAsg[1], 'DELETE', { actor: actorPayload }));
+      }
+      if (method === 'POST' && pathname === '/api/student-portal/notices') {
+        const b = await readBody(req);
+        return send(res, 200, await callStudentBridge('/api/bridge/notices', 'POST', { ...b, actor: actorPayload }));
+      }
+      const spDelNt = pathname.match(/^\/api\/student-portal\/notices\/(\d+)$/);
+      if (method === 'DELETE' && spDelNt) {
+        return send(res, 200, await callStudentBridge('/api/bridge/notices/' + spDelNt[1], 'DELETE', { actor: actorPayload }));
+      }
+      if (method === 'POST' && pathname === '/api/student-portal/messages') {
+        const b = await readBody(req);
+        return send(res, 200, await callStudentBridge('/api/bridge/messages', 'POST', { ...b, actor: actorPayload }));
+      }
+      if (pathname === '/api/student-portal/classes' || pathname.startsWith('/api/student-portal/students')) {
+        if (!isLeadershipAdmin(session)) return send(res, 403, { error: 'Only the Admin account can manage student accounts and classes.' });
+        if (method === 'POST' && pathname === '/api/student-portal/classes') {
+          const b = await readBody(req);
+          return send(res, 200, await callStudentBridge('/api/bridge/classes', 'POST', b));
+        }
+        if (method === 'POST' && pathname === '/api/student-portal/students') {
+          const b = await readBody(req);
+          return send(res, 200, await callStudentBridge('/api/bridge/students', 'POST', b));
+        }
+        const spPatchSt = pathname.match(/^\/api\/student-portal\/students\/(\d+)$/);
+        if (method === 'PATCH' && spPatchSt) {
+          const b = await readBody(req);
+          return send(res, 200, await callStudentBridge('/api/bridge/students/' + spPatchSt[1], 'PATCH', b));
+        }
+      }
+      return notFound(res);
+    } catch (e) {
+      return send(res, e.status || 502, { error: e.message || 'Student Portal bridge error' });
+    }
   }
 
   // Admin-only below
@@ -1367,7 +1541,7 @@ async function handleApi(req, res, url) {
   if (method === 'POST' && pathname === '/api/admin/office-notice') {
     const b = await readBody(req);
     const office = String(b.office || '').trim();
-    const allowedOffices = ['ACO Office', 'VP Office', 'Principal Office'];
+    const allowedOffices = ['Admin Office', 'ACO Office', 'VP Office', 'Principal Office'];
     if (!allowedOffices.includes(office)) return bad(res, 'Invalid office.');
     const title = String(b.title || '').trim();
     const message = String(b.message || '').trim();
@@ -1410,7 +1584,7 @@ const server = http.createServer(async (req, res) => {
     return serveStatic(req, res, url.pathname);
   } catch (e) {
     console.error(e);
-    if (!res.headersSent) send(res, 500, { error: e.message || 'Server error' });
+    if (!res.headersSent) send(res, e.status || 500, { error: e.message || 'Server error' });
   }
 });
 
