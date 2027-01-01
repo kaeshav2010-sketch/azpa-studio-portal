@@ -262,6 +262,7 @@
             <button class="nav-btn" data-staff-tab="checklist" onclick="showStaffTab('checklist')"><span>Today's Checklist</span><span class="badge" id="staffCheckBadge">0/0</span></button>
             <button class="nav-btn" data-staff-tab="messages" onclick="showStaffTab('messages')"><span>Messages</span><span class="badge alert" id="staffMsgBadge">0</span></button>
             <button class="nav-btn" data-staff-tab="announcements" onclick="showStaffTab('announcements')"><span>Announcements</span><span class="badge" id="staffAnnCount">0</span></button>
+            <button class="nav-btn" data-staff-tab="students" id="navStaffStudents" style="display:none;" onclick="showStaffTab('students')"><span>Student Portal</span><span class="badge" id="spNavCountStaff">Post</span></button>
             <button class="nav-btn" data-staff-tab="notes" onclick="showStaffTab('notes')"><span>Notes to Admin</span><span class="badge">Send</span></button>
             <button class="nav-btn" data-staff-tab="profile" onclick="showStaffTab('profile')"><span>My Profile</span><span class="badge">Info</span></button>
           </div>
@@ -430,6 +431,9 @@
               </div>
             </div>
           </div>
+
+          <!-- STUDENT PORTAL (teaching staff only) -->
+          <div id="staff-tab-students" class="staff-tab hidden"></div>
         </main>
       </div>
     </div>
@@ -448,6 +452,7 @@
             <button class="nav-btn" data-admin-tab="staff" onclick="showAdminTab('staff')"><span>Manage Staff</span><span class="badge" id="adminStaffCount">0</span></button>
             <button class="nav-btn" data-admin-tab="duties" onclick="showAdminTab('duties')"><span>Primary Duties</span><span class="badge" id="adminDutyCount">0</span></button>
             <button class="nav-btn" data-admin-tab="announcements" onclick="showAdminTab('announcements')"><span>Announcements</span><span class="badge" id="adminAnnCount">0</span></button>
+            <button class="nav-btn" data-admin-tab="students" id="navAdminStudents" onclick="showAdminTab('students')"><span>Student Portal</span><span class="badge" id="spNavCountAdmin">Post</span></button>
             <button class="nav-btn" data-admin-tab="notes" onclick="showAdminTab('notes')"><span>Staff Notes</span><span class="badge" id="adminNoteCount">0</span></button>
           </div>
           <div class="notice small" id="adminSidebarNote">
@@ -873,10 +878,178 @@
               </div>
             </div>
           </div>
+
+          <!-- STUDENT PORTAL (Admin, ACO, VP, Principal) -->
+          <div id="admin-tab-students" class="admin-tab hidden"></div>
         </main>
       </div>
     </div>
   </div>
+
+  <template id="spPanelTemplate">
+    <div id="spPanel">
+      <div class="card">
+        <div class="card-h">
+          <div>
+            <h2>Student Portal</h2>
+            <p>Publish assignments, notices and messages to students on the Student Connect app.</p>
+          </div>
+          <div class="actions">
+            <span class="pill good" id="spPosterPill">Student Portal</span>
+            <button class="btn small" type="button" onclick="openStudentPortalSite()">Open Student Login Page</button>
+            <button class="btn small" type="button" onclick="loadStudentPortal(true)">Refresh</button>
+          </div>
+        </div>
+        <div class="card-b" style="padding-bottom:0;">
+          <div class="notice" style="margin-bottom:12px;">Students sign in on the separate Student Connect portal to view these updates. Staff and leadership post only from here on Staff Connect.</div>
+          <div id="spBridgeBanner" class="notice hidden" style="margin-bottom:12px; background:#fff5f5; border-color:#f0cccc; color:#b63f3f;"></div>
+          <div class="actions" style="margin-bottom:14px;">
+            <button class="btn small sp-sub-btn" data-sp-tab="assignments" type="button" onclick="showSpTab('assignments')">Assignments</button>
+            <button class="btn small sp-sub-btn" data-sp-tab="notices" type="button" onclick="showSpTab('notices')">Notices</button>
+            <button class="btn small sp-sub-btn" data-sp-tab="messages" type="button" onclick="showSpTab('messages')">Messages to Students</button>
+            <button class="btn small sp-sub-btn" data-sp-tab="students" id="spStudentsTabBtn" style="display:none;" type="button" onclick="showSpTab('students')">Manage Students</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ASSIGNMENTS -->
+      <div id="sp-pane-assignments" class="sp-pane">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-h"><div><h3>Post Assignment</h3><p>Publish homework or classwork to one class or all classes.</p></div></div>
+            <div class="card-b">
+              <form onsubmit="spPostAssignment(event)">
+                <div class="field"><label>Title</label><input id="spAsgTitle" placeholder="Assignment title" required /></div>
+                <div class="form-grid">
+                  <div class="field"><label>Subject</label><input id="spAsgSubject" placeholder="e.g. Mathematics" /></div>
+                  <div class="field"><label>Class</label><select id="spAsgClass"></select></div>
+                </div>
+                <div class="field"><label>Due date</label><input id="spAsgDue" type="date" /></div>
+                <div class="field"><label>Description</label><textarea id="spAsgDesc" placeholder="Write instructions for students..." required></textarea></div>
+                <div class="field">
+                  <label>Attach assignment files (optional)</label>
+                  <input type="file" id="spAsgFiles" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.rtf,.odt,.png,.jpg,.jpeg,.gif,.webp,.zip" onchange="spRenderFilePreview()" />
+                  <div class="help">Upload worksheets, PDFs or images — up to 5 files, 10 MB each (20 MB total).</div>
+                  <div id="spFilePreview" class="small muted i18n-skip" style="margin-top:4px;"></div>
+                </div>
+                <div id="spAsgMsg" class="success"></div>
+                <div style="margin-top:8px;"><button class="btn primary" type="submit">Post Assignment</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><div><h3>Published Assignments</h3><p>Recent assignments posted to students.</p></div><span class="badge" id="spAsgCount">0</span></div>
+            <div class="card-b" style="max-height:560px; overflow:auto;"><div id="spAsgList" class="list i18n-skip"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTICES -->
+      <div id="sp-pane-notices" class="sp-pane hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-h"><div><h3>Post Notice</h3><p>Send a school notice to all students or a specific class.</p></div></div>
+            <div class="card-b">
+              <form onsubmit="spPostNotice(event)">
+                <div class="field"><label>Title</label><input id="spNtTitle" placeholder="Notice title" required /></div>
+                <div class="form-grid">
+                  <div class="field"><label>Target</label><select id="spNtClass"></select></div>
+                  <div class="field"><label>Priority</label><select id="spNtPriority"><option value="normal">Normal</option><option value="important">Important</option></select></div>
+                </div>
+                <div class="field"><label>Message</label><textarea id="spNtMessage" placeholder="Write the notice for students..." required></textarea></div>
+                <div id="spNtMsg" class="success"></div>
+                <div style="margin-top:8px;"><button class="btn primary" type="submit">Post Notice</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><div><h3>Published Notices</h3><p>Recent notices posted to students.</p></div><span class="badge" id="spNtCount">0</span></div>
+            <div class="card-b" style="max-height:560px; overflow:auto;"><div id="spNtList" class="list i18n-skip"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div id="sp-pane-messages" class="sp-pane hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-h"><div><h3>Send Message to Students</h3><p>One-way message to a student, a class, or all students. Students read messages in their portal.</p></div></div>
+            <div class="card-b">
+              <form onsubmit="spSendMessage(event)">
+                <div class="field">
+                  <label>Send to</label>
+                  <select id="spMsgMode" onchange="spMsgModeChange()">
+                    <option value="direct">One student (direct message)</option>
+                    <option value="class">Whole class</option>
+                    <option value="all">All students</option>
+                  </select>
+                </div>
+                <div class="field" id="spMsgStudentField"><label>Student</label><select id="spMsgTo"></select></div>
+                <div class="field hidden" id="spMsgClassField"><label>Class</label><select id="spMsgClass"></select></div>
+                <div class="field"><label>Message</label><textarea id="spMsgBody" placeholder="Write your message to the student(s)..." required></textarea></div>
+                <div id="spMsgSendMsg" class="success"></div>
+                <div style="margin-top:8px;"><button class="btn primary" type="submit">Send Message</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><div><h3>Messages Sent to Students</h3><p>Recent one-way messages delivered to student inboxes.</p></div><span class="badge" id="spMsgCount">0</span></div>
+            <div class="card-b" style="max-height:560px; overflow:auto;"><div id="spMsgList" class="list i18n-skip"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANAGE STUDENTS (Admin only) -->
+      <div id="sp-pane-students" class="sp-pane hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-h"><div><h3>Add Student</h3><p>Create a Student Connect login for a student.</p></div></div>
+            <div class="card-b">
+              <form onsubmit="spCreateStudent(event)">
+                <div class="field"><label>Full name</label><input id="spNewStName" placeholder="Student full name" required /></div>
+                <div class="form-grid">
+                  <div class="field"><label>Student ID</label><input id="spNewStId" placeholder="e.g. STU004" required /></div>
+                  <div class="field"><label>Password</label><input id="spNewStPass" placeholder="Min 4 characters" required /></div>
+                </div>
+                <div class="form-grid">
+                  <div class="field"><label>Class</label><select id="spNewStClass"></select></div>
+                  <div class="field"><label>Roll No</label><input id="spNewStRoll" placeholder="e.g. 12" /></div>
+                </div>
+                <div id="spAddStMsg" class="success"></div>
+                <div style="margin-top:8px;"><button class="btn primary" type="submit">Add Student</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><div><h3>Add Class</h3><p>Add a class/grade to Student Connect.</p></div></div>
+            <div class="card-b">
+              <form onsubmit="spCreateClass(event)">
+                <div class="form-grid">
+                  <div class="field"><label>Class name</label><input id="spNewClsName" placeholder="e.g. Class 11" required /></div>
+                  <div class="field"><label>Section</label><input id="spNewClsSec" placeholder="e.g. A" /></div>
+                </div>
+                <div id="spAddClsMsg" class="success"></div>
+                <div style="margin-top:8px;"><button class="btn primary" type="submit">Add Class</button></div>
+              </form>
+              <div class="help" style="margin-top:14px;">Student accounts created here can immediately log in on the Student Connect portal with their Student ID and password.</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">
+            <div><h3>Student Accounts</h3><p>Move students between classes, activate/deactivate accounts, or reset passwords.</p></div>
+            <div class="filters"><input id="spStudentSearch" placeholder="Search name or Student ID..." oninput="renderSpStudents()" style="width:240px;" /></div>
+          </div>
+          <div class="card-b" style="padding:0; max-height:560px; overflow:auto;">
+            <table>
+              <thead><tr><th>Name</th><th>Student ID</th><th>Class</th><th>Roll No</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="spStudentBody" class="i18n-skip"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
 
   <div id="toastWrap"></div>
 
@@ -1057,6 +1230,7 @@
       stopLiveEvents();
       session = null;
       selectedProfile = null;
+      spState.loaded = false; spState.canManage = false;
       msgState.sm.person = null; msgState.sm.lastMsgSig = '';
       msgState.am.person = null; msgState.am.lastMsgSig = '';
       setTopForSession();
@@ -1073,6 +1247,7 @@
     // ---------- Staff workspace ----------
     function showStaffTab(tab) {
       if (tab === 'timetable' && session && session.user.profile_key !== 'teaching') return;
+      if (tab === 'students' && !canUseStudentPortal()) return;
       document.querySelectorAll('[data-staff-tab]').forEach(b => b.classList.toggle('active', b.dataset.staffTab === tab));
       document.querySelectorAll('.staff-tab').forEach(el => el.classList.add('hidden'));
       const el = $('staff-tab-' + tab);
@@ -1081,6 +1256,7 @@
       if (tab === 'messages') loadMsgWorkspace('sm');
       if (tab === 'duties') loadStaffHomeTasks();
       if (tab === 'checklist') loadChecklist();
+      if (tab === 'students') openStudentPortalTab('staff');
     }
 
     async function loadStaffHome() {
@@ -1090,6 +1266,7 @@
       $('staffRoleLine').textContent = 'Profile: ' + session.user.profile_name + '. Your primary duties are listed below.';
       $('staffProfilePill').textContent = session.user.profile_name;
       $('navStaffTimetable').style.display = isTeaching ? '' : 'none';
+      $('navStaffStudents').style.display = isTeaching ? '' : 'none';
       $('goTtBtn').classList.toggle('hidden', !isTeaching);
       $('staffSidebarNote').innerHTML = isTeaching
         ? '<b>Teacher front page:</b> Your admin-assigned primary timetable is on your front page. Absences and substitution classes assigned to you appear there automatically.'
@@ -1980,6 +2157,10 @@
       if (tab === 'messages') loadMsgWorkspace('am');
       if (tab === 'leadership') loadLeadership();
       if (tab === 'overview') loadOverview();
+      if (tab === 'students') {
+        if (!canUseStudentPortal()) return;
+        openStudentPortalTab('admin');
+      }
     }
 
     async function loadAdminAll() {
@@ -2426,6 +2607,363 @@
       Object.keys(liveTimers).forEach(k => { clearTimeout(liveTimers[k]); delete liveTimers[k]; });
     }
 
+    // ---------- Student Portal (post assignments, notices & messages to Student Connect) ----------
+    let spPanelEl = null;
+    const spState = { tab: 'assignments', loaded: false, canManage: false, studentUrl: 'http://localhost:3012', classes: [], students: [], assignments: [], notices: [], messages: [], lastLoadedAt: 0 };
+
+    function canUseStudentPortal() {
+      if (!session) return false;
+      if (session.kind === 'admin') return ['admin', 'aco', 'vp', 'principal'].includes(session.admin.role || 'admin');
+      if (session.kind === 'staff') return session.user.profile_key === 'teaching';
+      return false;
+    }
+
+    function spSetStatus(id, text, ok = true) {
+      const el = $(id);
+      if (!el) return;
+      el.className = ok ? 'success' : 'error';
+      el.textContent = text || '';
+    }
+
+    function openStudentPortalTab(where) {
+      if (!canUseStudentPortal()) return;
+      if (!spPanelEl) {
+        spPanelEl = $('spPanelTemplate').content.firstElementChild.cloneNode(true);
+      }
+      const host = $(where === 'admin' ? 'admin-tab-students' : 'staff-tab-students');
+      if (host && spPanelEl.parentElement !== host) host.appendChild(spPanelEl);
+      const poster = session.kind === 'admin' ? adminRoleLabel() + ' · ' + (session.admin.name || session.admin.username) : session.user.name + ' (Teacher)';
+      $('spPosterPill').textContent = 'Posting as: ' + poster;
+      $('spStudentsTabBtn').style.display = spState.canManage ? '' : 'none';
+      showSpTab(spState.canManage ? spState.tab : (spState.tab === 'students' ? 'assignments' : spState.tab));
+      loadStudentPortal(false);
+    }
+
+    function showSpTab(tab) {
+      if (!spPanelEl) return;
+      if (tab === 'students' && !spState.canManage) tab = 'assignments';
+      spState.tab = tab;
+      spPanelEl.querySelectorAll('.sp-pane').forEach(p => p.classList.add('hidden'));
+      const pane = $('sp-pane-' + tab);
+      if (pane) pane.classList.remove('hidden');
+      spPanelEl.querySelectorAll('.sp-sub-btn').forEach(b => b.classList.toggle('primary', b.dataset.spTab === tab));
+      if (tab === 'messages') spMsgModeChange();
+    }
+
+    function spMsgModeChange() {
+      if (!$('spMsgMode')) return;
+      const mode = $('spMsgMode').value;
+      $('spMsgStudentField').classList.toggle('hidden', mode !== 'direct');
+      $('spMsgClassField').classList.toggle('hidden', mode !== 'class');
+    }
+
+    function openStudentPortalSite() {
+      window.open(spState.studentUrl || 'http://localhost:3012', '_blank');
+    }
+
+    function fillSelectKeep(id, html) {
+      const el = $(id);
+      if (!el) return;
+      const prev = el.value;
+      el.innerHTML = html;
+      if (prev !== '' && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+    }
+
+    function canDeleteSpItem(row) {
+      if (!session) return false;
+      if (session.kind === 'admin' && (session.admin.role || 'admin') === 'admin') return true;
+      const myId = session.kind === 'admin' ? session.admin.id : session.user.id;
+      return row.posted_by_kind === session.kind && Number(row.posted_by_id) === Number(myId);
+    }
+
+    async function loadStudentPortal(force = false) {
+      if (!canUseStudentPortal() || !spPanelEl) return;
+      if (!force && spState.loaded && (Date.now() - spState.lastLoadedAt) < 10000) return;
+      try {
+        const d = await api('/api/student-portal/overview');
+        spState.classes = d.classes || [];
+        spState.students = d.students || [];
+        spState.assignments = d.assignments || [];
+        spState.notices = d.notices || [];
+        spState.messages = d.messages || [];
+        spState.canManage = !!d.can_manage_students;
+        if (d.student_url) spState.studentUrl = d.student_url;
+        spState.loaded = true;
+        spState.lastLoadedAt = Date.now();
+        $('spBridgeBanner').classList.add('hidden');
+
+        $('spStudentsTabBtn').style.display = spState.canManage ? '' : 'none';
+        if (!spState.canManage && spState.tab === 'students') showSpTab('assignments');
+
+        const classOpts = spState.classes.map(c => `<option value="${c.id}">${esc(c.name)}${c.section ? ' - ' + esc(c.section) : ''}</option>`).join('');
+        fillSelectKeep('spAsgClass', `<option value="">All classes</option>` + classOpts);
+        fillSelectKeep('spNtClass', `<option value="">All students</option>` + classOpts);
+        fillSelectKeep('spMsgClass', classOpts);
+        fillSelectKeep('spNewStClass', classOpts);
+        const activeStudents = spState.students.filter(s => s.active);
+        fillSelectKeep('spMsgTo', activeStudents.length
+          ? activeStudents.map(s => `<option value="${s.id}">${esc(s.name)} (${esc(s.student_id)})${s.class_name ? ' - ' + esc(s.class_name) : ''}</option>`).join('')
+          : '<option value="">No active students</option>');
+
+        if (!$('spAsgDue').value) $('spAsgDue').value = todayStr();
+
+        const nStudents = activeStudents.length;
+        if ($('spNavCountStaff')) $('spNavCountStaff').textContent = nStudents;
+        if ($('spNavCountAdmin')) $('spNavCountAdmin').textContent = nStudents;
+
+        $('spAsgCount').textContent = spState.assignments.length;
+        $('spAsgList').innerHTML = spState.assignments.length ? spState.assignments.map(a => `
+          <div class="list-item">
+            <div class="row">
+              <div style="flex:1; min-width:200px;">
+                <h4>${esc(a.title)}</h4>
+                <p>${esc(a.description)}</p>
+                ${Array.isArray(a.files) && a.files.length ? `<div class="actions" style="margin-top:8px;">${a.files.map(f => `<a class="btn tiny" style="text-decoration:none;" href="/api/student-portal/files/${f.id}" title="Download attachment">&#128206; ${esc(f.file_name)} (${spFormatBytes(f.size)})</a>`).join('')}</div>` : ''}
+                <div class="small muted" style="margin-top:6px;">Subject: ${esc(a.subject || '-')} · Class: ${esc(a.class_name || 'All classes')}${a.due_date ? ' · Due: ' + esc(a.due_date) : ''}</div>
+                <div class="small muted" style="margin-top:4px;">By ${esc(a.posted_by_name)} (${esc(a.posted_by_role)}) · ${esc(fmt(a.created_at))}</div>
+              </div>
+              ${canDeleteSpItem(a) ? `<button class="btn tiny danger" type="button" onclick="spDeleteAssignment(${a.id})">Delete</button>` : ''}
+            </div>
+          </div>`).join('') : '<div class="empty">No assignments posted yet.</div>';
+
+        $('spNtCount').textContent = spState.notices.length;
+        $('spNtList').innerHTML = spState.notices.length ? spState.notices.map(n => `
+          <div class="list-item">
+            <div class="row">
+              <div style="flex:1; min-width:200px;">
+                <span class="status ${n.priority === 'important' ? 's-bad' : 's-open'}" style="margin-bottom:5px;">${n.priority === 'important' ? 'Important' : 'Normal'}</span>
+                <h4>${esc(n.title)}</h4>
+                <p>${esc(n.message)}</p>
+                <div class="small muted" style="margin-top:6px;">For: ${esc(n.class_name || 'All students')} · By ${esc(n.posted_by_name)} (${esc(n.posted_by_role)}) · ${esc(fmt(n.created_at))}</div>
+              </div>
+              ${canDeleteSpItem(n) ? `<button class="btn tiny danger" type="button" onclick="spDeleteNotice(${n.id})">Delete</button>` : ''}
+            </div>
+          </div>`).join('') : '<div class="empty">No notices posted yet.</div>';
+
+        $('spMsgCount').textContent = spState.messages.length;
+        $('spMsgList').innerHTML = spState.messages.length ? spState.messages.map(m => `
+          <div class="list-item">
+            <div class="small muted"><b>To:</b> ${esc(m.to_name)} · <b>From:</b> ${esc(m.from_name)} (${esc(m.from_role)}) · ${esc(fmt(m.created_at))}</div>
+            <div style="margin-top:6px; font-size:13px; white-space:pre-wrap;">${esc(m.body)}</div>
+          </div>`).join('') : '<div class="empty">No messages sent to students yet.</div>';
+
+        if (spState.canManage) renderSpStudents();
+      } catch (e) {
+        const b = $('spBridgeBanner');
+        b.textContent = e.message;
+        b.classList.remove('hidden');
+      }
+    }
+
+    const SP_MAX_FILES = 5, SP_MAX_FILE_BYTES = 10 * 1024 * 1024, SP_MAX_TOTAL_BYTES = 20 * 1024 * 1024;
+    const SP_ALLOWED_EXTS = ['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx', '.txt', '.csv', '.rtf', '.odt', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.zip'];
+
+    function spFormatBytes(n) {
+      n = Number(n || 0);
+      if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
+      if (n >= 1024) return Math.max(1, Math.round(n / 1024)) + ' KB';
+      return n + ' B';
+    }
+
+    function validateSpFiles(files) {
+      if (files.length > SP_MAX_FILES) return 'You can attach up to ' + SP_MAX_FILES + ' files per assignment.';
+      let total = 0;
+      for (const f of files) {
+        const ext = ('.' + String(f.name).split('.').pop()).toLowerCase();
+        if (!SP_ALLOWED_EXTS.includes(ext)) return 'File type not allowed: ' + f.name + ' (PDF, Office docs, images, text, ZIP only).';
+        if (f.size > SP_MAX_FILE_BYTES) return 'File "' + f.name + '" is larger than 10 MB (' + spFormatBytes(f.size) + ').';
+        if (f.size === 0) return 'File "' + f.name + '" is empty.';
+        total += f.size;
+      }
+      if (total > SP_MAX_TOTAL_BYTES) return 'Total file size exceeds 20 MB (' + spFormatBytes(total) + '). Please attach fewer files or use a ZIP.';
+      return '';
+    }
+
+    function spRenderFilePreview() {
+      const input = $('spAsgFiles');
+      const prev = $('spFilePreview');
+      if (!input || !prev) return;
+      const files = Array.from(input.files || []);
+      if (!files.length) { prev.textContent = ''; return; }
+      const total = files.reduce((s, f) => s + f.size, 0);
+      const err = validateSpFiles(files);
+      prev.textContent = (err ? 'Warning: ' + err + ' — ' : '') + files.length + ' file(s) selected (' + spFormatBytes(total) + '): ' + files.map(f => f.name + ' (' + spFormatBytes(f.size) + ')').join(', ');
+      prev.style.color = err ? '#b63f3f' : '';
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => {
+          const s = String(r.result || '');
+          const idx = s.indexOf('base64,');
+          resolve(idx >= 0 ? s.slice(idx + 7) : s);
+        };
+        r.onerror = () => reject(new Error('Could not read file: ' + file.name));
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function spPostAssignment(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      spSetStatus('spAsgMsg', '');
+      const files = Array.from(($('spAsgFiles') && $('spAsgFiles').files) || []);
+      const fileErr = validateSpFiles(files);
+      if (fileErr) return spSetStatus('spAsgMsg', fileErr, false);
+
+      const form = (ev && ev.currentTarget && ev.currentTarget.tagName === 'FORM') ? ev.currentTarget
+        : (ev && ev.target && ev.target.tagName === 'FORM') ? ev.target
+        : ($('spAsgTitle') && $('spAsgTitle').form);
+      const btn = form ? form.querySelector('button[type="submit"]') : null;
+      if (btn) btn.disabled = true;
+      if (files.length) spSetStatus('spAsgMsg', 'Uploading ' + files.length + ' file(s)...');
+      try {
+        const payloadFiles = [];
+        for (const f of files) {
+          payloadFiles.push({ name: f.name, type: f.type || 'application/octet-stream', data: await readFileAsBase64(f) });
+        }
+        await api('/api/student-portal/assignments', { method: 'POST', body: {
+          title: $('spAsgTitle').value.trim(),
+          subject: $('spAsgSubject').value.trim(),
+          class_id: $('spAsgClass').value ? Number($('spAsgClass').value) : null,
+          due_date: $('spAsgDue').value || '',
+          description: $('spAsgDesc').value.trim(),
+          files: payloadFiles
+        }});
+        $('spAsgTitle').value = ''; $('spAsgSubject').value = ''; $('spAsgDesc').value = '';
+        if ($('spAsgFiles')) { $('spAsgFiles').value = ''; spRenderFilePreview(); }
+        spSetStatus('spAsgMsg', files.length ? ('Assignment with ' + files.length + ' file(s) posted to students.') : 'Assignment posted to students.');
+        toast('Assignment posted to Student Portal');
+        await loadStudentPortal(true);
+      } catch (e) { spSetStatus('spAsgMsg', e.message, false); }
+      finally { if (btn) btn.disabled = false; }
+    }
+
+    async function spDeleteAssignment(id) {
+      if (!confirm('Delete this assignment from the Student Portal?')) return;
+      try {
+        await api('/api/student-portal/assignments/' + id, { method: 'DELETE', body: {} });
+        await loadStudentPortal(true);
+      } catch (e) { alert(e.message); }
+    }
+
+    async function spPostNotice(ev) {
+      ev.preventDefault();
+      spSetStatus('spNtMsg', '');
+      try {
+        await api('/api/student-portal/notices', { method: 'POST', body: {
+          title: $('spNtTitle').value.trim(),
+          class_id: $('spNtClass').value ? Number($('spNtClass').value) : null,
+          priority: $('spNtPriority').value,
+          message: $('spNtMessage').value.trim()
+        }});
+        $('spNtTitle').value = ''; $('spNtMessage').value = '';
+        spSetStatus('spNtMsg', 'Notice posted to students.');
+        toast('Notice posted to Student Portal');
+        await loadStudentPortal(true);
+      } catch (e) { spSetStatus('spNtMsg', e.message, false); }
+    }
+
+    async function spDeleteNotice(id) {
+      if (!confirm('Delete this notice from the Student Portal?')) return;
+      try {
+        await api('/api/student-portal/notices/' + id, { method: 'DELETE', body: {} });
+        await loadStudentPortal(true);
+      } catch (e) { alert(e.message); }
+    }
+
+    async function spSendMessage(ev) {
+      ev.preventDefault();
+      spSetStatus('spMsgSendMsg', '');
+      const mode = $('spMsgMode').value;
+      const body = $('spMsgBody').value.trim();
+      try {
+        const payload = { mode, body };
+        if (mode === 'direct') payload.to_id = Number($('spMsgTo').value || 0);
+        if (mode === 'class') payload.class_id = Number($('spMsgClass').value || 0);
+        const d = await api('/api/student-portal/messages', { method: 'POST', body: payload });
+        $('spMsgBody').value = '';
+        spSetStatus('spMsgSendMsg', d.sent ? ('Message sent to ' + d.sent + ' student(s).') : 'Message sent to student.');
+        toast('Message sent to Student Portal');
+        await loadStudentPortal(true);
+      } catch (e) { spSetStatus('spMsgSendMsg', e.message, false); }
+    }
+
+    function renderSpStudents() {
+      if (!spState.canManage || !$('spStudentBody')) return;
+      const q = ($('spStudentSearch').value || '').trim().toLowerCase();
+      const rows = spState.students.filter(s => !q || s.name.toLowerCase().includes(q) || s.student_id.toLowerCase().includes(q));
+      $('spStudentBody').innerHTML = rows.length ? rows.map(s => `
+        <tr>
+          <td>${esc(s.name)}</td>
+          <td>${esc(s.student_id)}</td>
+          <td><select style="min-width:120px; padding:5px 8px;" onchange="spChangeStudentClass(${s.id}, this.value)">
+            ${spState.classes.map(c => `<option value="${c.id}" ${Number(s.class_id) === Number(c.id) ? 'selected' : ''}>${esc(c.name)}${c.section ? ' ' + esc(c.section) : ''}</option>`).join('')}
+          </select></td>
+          <td>${esc(s.roll_no || '-')}</td>
+          <td><span class="status ${s.active ? 's-done' : 's-bad'}">${s.active ? 'Active' : 'Inactive'}</span></td>
+          <td>
+            <div class="actions">
+              <button class="btn tiny" type="button" onclick="spSetStudentActive(${s.id}, ${s.active ? 0 : 1})">${s.active ? 'Deactivate' : 'Activate'}</button>
+              <button class="btn tiny" type="button" onclick="spResetStudentPassword(${s.id})">Reset password</button>
+            </div>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="6" class="empty">No students found.</td></tr>';
+    }
+
+    async function spCreateStudent(ev) {
+      ev.preventDefault();
+      spSetStatus('spAddStMsg', '');
+      try {
+        await api('/api/student-portal/students', { method: 'POST', body: {
+          name: $('spNewStName').value.trim(),
+          student_id: $('spNewStId').value.trim(),
+          password: $('spNewStPass').value,
+          class_id: $('spNewStClass').value ? Number($('spNewStClass').value) : null,
+          roll_no: $('spNewStRoll').value.trim()
+        }});
+        $('spNewStName').value = ''; $('spNewStId').value = ''; $('spNewStPass').value = ''; $('spNewStRoll').value = '';
+        spSetStatus('spAddStMsg', 'Student account created.');
+        await loadStudentPortal(true);
+      } catch (e) { spSetStatus('spAddStMsg', e.message, false); }
+    }
+
+    async function spCreateClass(ev) {
+      ev.preventDefault();
+      spSetStatus('spAddClsMsg', '');
+      try {
+        await api('/api/student-portal/classes', { method: 'POST', body: { name: $('spNewClsName').value.trim(), section: $('spNewClsSec').value.trim() } });
+        $('spNewClsName').value = ''; $('spNewClsSec').value = '';
+        spSetStatus('spAddClsMsg', 'Class added.');
+        await loadStudentPortal(true);
+      } catch (e) { spSetStatus('spAddClsMsg', e.message, false); }
+    }
+
+    async function spChangeStudentClass(id, classId) {
+      try {
+        await api('/api/student-portal/students/' + id, { method: 'PATCH', body: { class_id: Number(classId) } });
+        await loadStudentPortal(true);
+      } catch (e) { alert(e.message); }
+    }
+
+    async function spSetStudentActive(id, active) {
+      try {
+        await api('/api/student-portal/students/' + id, { method: 'PATCH', body: { active: !!active } });
+        await loadStudentPortal(true);
+      } catch (e) { alert(e.message); }
+    }
+
+    async function spResetStudentPassword(id) {
+      const st = spState.students.find(x => Number(x.id) === Number(id));
+      const label = st ? st.name : ('Student #' + id);
+      const pw = prompt('Enter new password for ' + label + ' (min 4 characters):');
+      if (!pw) return;
+      try {
+        await api('/api/student-portal/students/' + id, { method: 'PATCH', body: { password: pw } });
+        alert('Password updated for ' + label);
+      } catch (e) { alert(e.message); }
+    }
+
     // ---------- Init ----------
     async function init() {
       await loadProfiles();
@@ -2451,5 +2989,6 @@
 
     init();
   </script>
+  <script src="/i18n.js"></script>
 </body>
 </html>
