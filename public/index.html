@@ -125,7 +125,27 @@
     .banner.info { background:#eef6ff; border-color:#d2e7fa; color:#17588f; }
     .footer-note { margin-top:14px; font-size:12px; color:var(--muted); text-align:center; }
     #toastWrap { position:fixed; right:16px; bottom:16px; z-index:1200; display:flex; flex-direction:column; gap:8px; max-width:min(360px,92vw); }
-    .toast { background:#17324a; color:#fff; border-radius:12px; padding:11px 14px; font-size:13px; box-shadow:0 10px 26px rgba(15,38,62,.28); border-left:4px solid #38a3f5; }
+    .toast { background:#103a5c; color:#fff; border-radius:12px; padding:11px 14px; font-size:13px; box-shadow:0 10px 26px rgba(15,38,62,.28); border-left:4px solid #2bb3a3; }
+    /* AZPA Navy + Teal theme polish (visual only) */
+    :root { --primary:#1f9d8f; --primary-dark:#168176; --text:#163f5e; }
+    body { background:#f3f7fb; }
+    .topbar { background:linear-gradient(90deg,#103a5c,#163f60); border-color:#103a5c; }
+    .topbar .brand h1, .topbar .brand p { color:#ffffff; }
+    .topbar .brand p { opacity:.82; }
+    .topbar .pill { background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.25); color:#e6f6f3; }
+    .topbar .pill.good { background:rgba(43,179,163,.28); color:#d6fff8; border-color:rgba(43,179,163,.5); }
+    .topbar select, .topbar input { background:#fff; color:var(--text); }
+    .topbar .btn { background:rgba(255,255,255,.12); color:#fff; border-color:rgba(255,255,255,.25); }
+    .topbar .btn:hover { background:rgba(255,255,255,.22); }
+    .logo { background:linear-gradient(135deg,#2bb3a3,#1f9d8f); }
+    .sidebar { background:#ffffff; border-top:3px solid #103a5c; }
+    .nav-btn { color:#2c4a63; }
+    .nav-btn:hover { background:#eef8f6; }
+    .nav-btn.active { background:#e5f6f3; border-color:#bfe9e2; color:#147062; }
+    .btn.primary { background:#1f9d8f; border-color:#1f9d8f; }
+    .btn.primary:hover { background:#168176; }
+    .card, .stat { border-color:#e2ecf4; box-shadow:0 6px 18px rgba(16,58,92,.06); }
+    .bubble-row.me .bubble { background:#1f9d8f; border-color:#1f9d8f; }
     @media (max-width: 1280px) {
       .profile-grid { grid-template-columns:repeat(3,1fr); }
       .msg-layout { grid-template-columns:220px minmax(260px,1fr); }
@@ -258,62 +278,60 @@
           <div class="nav-group">
             <div class="nav-label">My Workspace</div>
             <button class="nav-btn active" data-staff-tab="timetable" id="navStaffTimetable" onclick="showStaffTab('timetable')"><span>My Timetable</span><span class="badge" id="staffTtBadge">0</span></button>
-            <button class="nav-btn" data-staff-tab="duties" onclick="showStaffTab('duties')"><span>Primary Duties</span><span class="badge" id="staffDutyCount">0</span></button>
-            <button class="nav-btn" data-staff-tab="checklist" onclick="showStaffTab('checklist')"><span>Today's Checklist</span><span class="badge" id="staffCheckBadge">0/0</span></button>
-            <button class="nav-btn" data-staff-tab="messages" onclick="showStaffTab('messages')"><span>Messages</span><span class="badge alert" id="staffMsgBadge">0</span></button>
+            <button class="nav-btn" data-staff-tab="home" id="navStaffHome" onclick="showStaffTab('home')"><span>My Tasks</span><span class="badge" id="staffTaskBadge">0</span></button>
+            <button class="nav-btn" data-staff-tab="messages" onclick="showStaffTab('messages')"><span>Messages &amp; Tasks</span><span class="badge alert" id="staffMsgBadge">0</span></button>
             <button class="nav-btn" data-staff-tab="announcements" onclick="showStaffTab('announcements')"><span>Announcements</span><span class="badge" id="staffAnnCount">0</span></button>
             <button class="nav-btn" data-staff-tab="students" id="navStaffStudents" style="display:none;" onclick="showStaffTab('students')"><span>Student Portal</span><span class="badge" id="spNavCountStaff">Post</span></button>
             <button class="nav-btn" data-staff-tab="notes" onclick="showStaffTab('notes')"><span>Notes to Admin</span><span class="badge">Send</span></button>
             <button class="nav-btn" data-staff-tab="profile" onclick="showStaffTab('profile')"><span>My Profile</span><span class="badge">Info</span></button>
           </div>
           <div class="notice small" id="staffSidebarNote">
-            Your User ID and password are provided by admin. Primary duties and timetables are assigned by administration.
+            Your User ID and password are provided by admin. View your timetable and assigned tasks here.
           </div>
         </aside>
         <main class="main">
           <!-- TEACHER TIMETABLE FRONT PAGE -->
           <div id="staff-tab-timetable" class="staff-tab">
             <div class="card">
-              <div class="card-h">
+              <div class="card-h" style="flex-wrap:wrap; gap:10px;">
                 <div>
-                  <h2 id="ttFrontTitle">My Timetable</h2>
-                  <p id="ttFrontSub">Primary timetable assigned by administration, with today's substitutions.</p>
+                  <h2 id="ttFrontTitle">Today's Timetable</h2>
+                  <p id="ttFrontSub">Your daily classes, simple and clear.</p>
                 </div>
-                <div class="filters">
+                <div class="filters" style="align-items:center;">
+                  <label style="font-size:13px;">Date:</label>
                   <input type="date" id="ttViewDate" onchange="loadMyTimetable()" />
                   <button class="btn small" onclick="setTtToday()">Today</button>
                   <button class="btn small" onclick="loadMyTimetable()">Refresh</button>
                 </div>
               </div>
               <div class="card-b">
-                <div id="ttFrontBanner"></div>
-                <div class="tt-wrap">
-                  <table>
-                    <thead><tr><th style="text-align:left; width:165px;">Period / Time</th><th style="text-align:left;">Primary Timetable (Regular)</th><th style="text-align:left;">Today's Schedule &amp; Substitution</th></tr></thead>
-                    <tbody id="ttDayBody"></tbody>
-                  </table>
-                </div>
+                <div id="ttFrontBanner" style="margin-bottom:12px;"></div>
+                <h3 style="margin:4px 0 10px; font-size:16px;">Period-wise Schedule</h3>
+                <div id="ttDayBody" class="list"></div>
               </div>
             </div>
             <div class="card">
               <div class="card-h">
                 <div>
-                  <h3>Primary (Regular) Weekly Timetable</h3>
-                  <p>Assigned by Admin / ACO / VP / Principal. Updates appear here automatically.</p>
+                  <h3 style="margin:0;">Weekly Timetable</h3>
+                  <p class="small muted" style="margin:4px 0 0;">All days at a glance</p>
                 </div>
-                <span class="pill good">Admin-assigned</span>
+                <button class="btn small" id="ttWeekToggleBtn" onclick="toggleTtWeekly()">Hide week</button>
               </div>
-              <div class="card-b tt-wrap" id="ttWeeklyGrid"></div>
+              <div class="card-b" id="ttWeeklyWrap" style="padding-top:0;">
+                <div class="tt-wrap" id="ttWeeklyGrid"></div>
+              </div>
             </div>
           </div>
 
-          <!-- PRIMARY DUTIES -->
-          <div id="staff-tab-duties" class="staff-tab hidden">
+          <!-- HOME / MY TASKS -->
+          <div id="staff-tab-home" class="staff-tab hidden">
             <div class="card">
               <div class="card-h">
                 <div>
                   <h2 id="staffWelcome">Welcome</h2>
-                  <p id="staffRoleLine">Your primary duties are listed below.</p>
+                  <p id="staffRoleLine">Your assigned tasks and messages appear here.</p>
                 </div>
                 <div class="actions">
                   <span class="pill good" id="staffProfilePill"></span>
@@ -321,23 +339,21 @@
                 </div>
               </div>
             </div>
-            <div class="card">
+            <div class="card" id="staffUrgentCard" style="display:none; border:1px solid #f4c7c7; background:#fff8f8;">
               <div class="card-h">
                 <div>
-                  <h3>Primary Duties</h3>
-                  <p>These are the duties assigned to your profile by administration.</p>
+                  <h3 style="color:#b42318;">Urgent / Extra Tasks Assigned by Admin</h3>
+                  <p>Priority tasks assigned to you. Please review and update status in Messages.</p>
                 </div>
-                <button class="btn small" onclick="loadStaffHome()">Refresh</button>
+                <button class="btn small" onclick="showStaffTab('messages')">Open Messages</button>
               </div>
-              <div class="card-b">
-                <div id="staffDutyList" class="list"></div>
-              </div>
+              <div class="card-b"><div id="staffUrgentList" class="list"></div></div>
             </div>
             <div class="card">
               <div class="card-h">
                 <div>
-                  <h3>Tasks assigned to me (from Messages)</h3>
-                  <p>Tasks given to you by colleagues or leadership inside Messaging.</p>
+                  <h3>My Tasks</h3>
+                  <p>All tasks assigned to you. Mark done from Messages when completed.</p>
                 </div>
                 <button class="btn small" onclick="showStaffTab('messages')">Open Messages</button>
               </div>
@@ -347,24 +363,7 @@
             </div>
           </div>
 
-          <!-- CHECKLIST -->
-          <div id="staff-tab-checklist" class="staff-tab hidden">
-            <div class="card">
-              <div class="card-h">
-                <div>
-                  <h3>Today's Duty Checklist</h3>
-                  <p id="checkDateLine">Mark duties as completed for today.</p>
-                </div>
-                <span class="pill good" id="checkProgressPill">0% complete</span>
-              </div>
-              <div class="card-b">
-                <div class="progress-wrap" style="margin-bottom:14px;"><div class="progress-bar" id="checkProgressBar" style="width:0%"></div></div>
-                <div id="checkList" class="list"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- MESSAGES -->
+          <!-- MESSAGES & TASKS -->
           <div id="staff-tab-messages" class="staff-tab hidden">
             <div id="staffMessagesMount"></div>
           </div>
@@ -450,7 +449,6 @@
             <button class="nav-btn" data-admin-tab="messages" onclick="showAdminTab('messages')"><span>Messages &amp; Tasks</span><span class="badge alert" id="adminMsgBadge">0</span></button>
             <button class="nav-btn" data-admin-tab="leadership" onclick="showAdminTab('leadership')"><span>ACO / VP / Principal</span><span class="badge">Offices</span></button>
             <button class="nav-btn" data-admin-tab="staff" onclick="showAdminTab('staff')"><span>Manage Staff</span><span class="badge" id="adminStaffCount">0</span></button>
-            <button class="nav-btn" data-admin-tab="duties" onclick="showAdminTab('duties')"><span>Primary Duties</span><span class="badge" id="adminDutyCount">0</span></button>
             <button class="nav-btn" data-admin-tab="announcements" onclick="showAdminTab('announcements')"><span>Announcements</span><span class="badge" id="adminAnnCount">0</span></button>
             <button class="nav-btn" data-admin-tab="students" id="navAdminStudents" onclick="showAdminTab('students')"><span>Student Portal</span><span class="badge" id="spNavCountAdmin">Post</span></button>
             <button class="nav-btn" data-admin-tab="notes" onclick="showAdminTab('notes')"><span>Staff Notes</span><span class="badge" id="adminNoteCount">0</span></button>
@@ -464,7 +462,6 @@
           <div id="admin-tab-overview" class="admin-tab">
             <div class="stats">
               <div class="stat"><div class="label">Active staff</div><div class="value" id="sumStaff">0</div><div class="note">Across all 5 profiles</div></div>
-              <div class="stat"><div class="label">Active duties</div><div class="value" id="sumDuties">0</div><div class="note">Primary duties assigned</div></div>
               <div class="stat"><div class="label">Open tasks</div><div class="value" id="sumTasks">0</div><div class="note">Assigned via messaging</div></div>
               <div class="stat"><div class="label">Teacher absences today</div><div class="value" id="sumAbsences">0</div><div class="note">Marked absent today</div></div>
               <div class="stat"><div class="label">Substitutions today</div><div class="value" id="sumSubs">0</div><div class="note">Active assigned classes</div></div>
@@ -502,7 +499,7 @@
               </div>
               <div class="card-b" style="padding:0;">
                 <table>
-                  <thead><tr><th>Profile</th><th>Active staff</th><th>Active duties</th><th>Action</th></tr></thead>
+                  <thead><tr><th>Profile</th><th>Active staff</th><th>Action</th></tr></thead>
                   <tbody id="overviewBody"></tbody>
                 </table>
               </div>
@@ -512,26 +509,44 @@
           <!-- PRIMARY TIMETABLE -->
           <div id="admin-tab-timetable" class="admin-tab hidden">
             <div class="card">
-              <div class="card-h">
+              <div class="card-h" style="flex-wrap:wrap; gap:10px;">
                 <div>
-                  <h2>Primary Timetable Assignment</h2>
-                  <p>Set the regular weekly timetable for each teacher. It appears on that teacher's front page immediately.</p>
+                  <h2>Schedule Timetable</h2>
+                  <p>3 easy steps: choose teacher, fill periods, click Save.</p>
                 </div>
                 <span class="pill good">Admin / ACO / VP / Principal</span>
               </div>
               <div class="card-b">
-                <div class="filters" style="margin-bottom:12px;">
-                  <label style="font-size:13px;">Teacher:</label>
-                  <select id="ttAdminTeacher" onchange="loadAdminTimetable()" style="min-width:220px;"></select>
-                  <span class="small muted">Copy from:</span>
-                  <select id="ttCopyFrom" style="min-width:180px;"></select>
-                  <button class="btn small" onclick="copyAdminTimetable()">Copy</button>
-                  <button class="btn small" onclick="clearTtGrid()">Clear Grid</button>
-                  <button class="btn primary small" onclick="saveAdminTimetable(event)">Save Primary Timetable</button>
+                <div class="card" style="background:#f6fafd; box-shadow:none; padding:12px; margin-bottom:12px;">
+                  <div class="filters" style="align-items:center; flex-wrap:wrap; gap:10px;">
+                    <b style="font-size:13px;">Step 1 — Teacher:</b>
+                    <select id="ttAdminTeacher" onchange="loadAdminTimetable()" style="min-width:230px;"></select>
+                    <span style="flex:1;"></span>
+                    <button class="btn small" onclick="clearTtGrid()">Clear Grid</button>
+                    <button class="btn primary" onclick="saveAdminTimetable(event)">Step 3 — Save Timetable</button>
+                  </div>
+                  <details style="margin-top:8px;">
+                    <summary style="cursor:pointer; font-size:12.5px; color:#2b6cb0;">Optional: Copy from another teacher or fill one day quickly</summary>
+                    <div class="filters" style="margin-top:8px; align-items:center; flex-wrap:wrap; gap:8px;">
+                      <span class="small muted">Copy from:</span>
+                      <select id="ttCopyFrom" style="min-width:170px;"></select>
+                      <button class="btn small" onclick="copyAdminTimetable()">Copy</button>
+                    </div>
+                    <div class="filters" style="margin-top:8px; align-items:center; flex-wrap:wrap; gap:8px;">
+                      <span class="small muted">Fill day:</span>
+                      <select id="ttQuickDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select>
+                      <input id="ttQuickClass" placeholder="Class (e.g. 6-A)" style="width:140px;" />
+                      <input id="ttQuickSubject" placeholder="Subject (e.g. Maths)" style="width:150px;" />
+                      <button class="btn small" onclick="fillTtDayQuick()">Apply to selected day</button>
+                    </div>
+                  </details>
                 </div>
                 <div id="ttAdminMsg" class="success"></div>
-                <div class="help" style="margin-bottom:10px;">Fill Class, Subject and optional Room for each period. Leave both Class and Subject blank for a free period. Click <b>Save Primary Timetable</b> to publish to the teacher.</div>
+                <div class="help" style="margin-bottom:10px;"><b>Step 2 — Fill periods:</b> Type <b>Class</b> (e.g. 6-A) and <b>Subject</b> (e.g. Maths). Leave blank for a free period. Room is optional.</div>
                 <div class="tt-wrap" id="ttAdminGrid"></div>
+                <div style="margin-top:12px; text-align:right;">
+                  <button class="btn primary" onclick="saveAdminTimetable(event)">Step 3 — Save Timetable</button>
+                </div>
               </div>
             </div>
           </div>
@@ -759,59 +774,6 @@
             </div>
           </div>
 
-          <!-- DUTIES -->
-          <div id="admin-tab-duties" class="admin-tab hidden">
-            <div class="grid-2">
-              <div class="card">
-                <div class="card-h">
-                  <div><h3>Add / edit primary duty</h3><p>Admin can add and modify duties for each fixed profile.</p></div>
-                </div>
-                <div class="card-b">
-                  <form onsubmit="saveDuty(event)">
-                    <input type="hidden" id="dutyId" />
-                    <div class="field">
-                      <label>Profile (fixed)</label>
-                      <select id="dutyProfile" onchange="loadDuties()"></select>
-                    </div>
-                    <div class="field">
-                      <label>Duty title</label>
-                      <input id="dutyTitle" placeholder="e.g., Bus route verification" required />
-                    </div>
-                    <div class="field">
-                      <label>Description</label>
-                      <textarea id="dutyDesc" placeholder="Describe the duty clearly"></textarea>
-                    </div>
-                    <div class="form-grid">
-                      <div class="field">
-                        <label>Sort order</label>
-                        <input id="dutyOrder" type="number" value="10" />
-                      </div>
-                      <div class="field">
-                        <label>Status</label>
-                        <select id="dutyActive"><option value="1">Active</option><option value="0">Inactive</option></select>
-                      </div>
-                    </div>
-                    <div id="dutyMsg" class="success"></div>
-                    <div style="display:flex; gap:8px; margin-top:10px;">
-                      <button class="btn primary" type="submit" id="dutySaveBtn">Add duty</button>
-                      <button class="btn" type="button" onclick="resetDutyForm()">Clear</button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-              <div class="card">
-                <div class="card-h">
-                  <div><h3 id="dutiesTitle">Primary duties</h3><p>These duties are shown to staff in the selected profile.</p></div>
-                  <button class="btn small" onclick="loadDuties()">Refresh</button>
-                </div>
-                <div class="card-b">
-                  <div id="dutyList" class="list"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ANNOUNCEMENTS -->
           <div id="admin-tab-announcements" class="admin-tab hidden">
             <div class="grid-2">
               <div class="card">
@@ -1149,7 +1111,7 @@
     function fillProfileSelects() {
       const opts = profiles.map(p => `<option value="${esc(p.key)}">${esc(p.display_name)}</option>`).join('');
       $('staffProfile').innerHTML = opts;
-      $('dutyProfile').innerHTML = opts;
+      if ($('dutyProfile')) $('dutyProfile').innerHTML = opts;
       $('staffFilter').innerHTML = `<option value="">All profiles</option>` + opts;
       $('annProfile').innerHTML = `<option value="">All profiles</option>` + opts;
       $('officeProfile').innerHTML = `<option value="">All profiles</option>` + opts;
@@ -1192,7 +1154,7 @@
         session = { kind: 'staff', user: d.user };
         setTopForSession();
         await loadStaffHome();
-        showStaffTab(session.user.profile_key === 'teaching' ? 'timetable' : 'duties');
+        showStaffTab(session.user.profile_key === 'teaching' ? 'timetable' : 'home');
         showPage('view-staff');
         startLiveEvents();
       } catch (e) {
@@ -1246,68 +1208,64 @@
 
     // ---------- Staff workspace ----------
     function showStaffTab(tab) {
-      if (tab === 'timetable' && session && session.user.profile_key !== 'teaching') return;
+      if (tab === 'duties' || tab === 'checklist') tab = 'home';
+      if (tab === 'timetable' && session && session.user.profile_key !== 'teaching') { tab = 'home'; }
       if (tab === 'students' && !canUseStudentPortal()) return;
       document.querySelectorAll('[data-staff-tab]').forEach(b => b.classList.toggle('active', b.dataset.staffTab === tab));
       document.querySelectorAll('.staff-tab').forEach(el => el.classList.add('hidden'));
       const el = $('staff-tab-' + tab);
       if (el) el.classList.remove('hidden');
       if (tab === 'timetable') loadMyTimetable();
+      if (tab === 'home') loadStaffHomeTasks();
       if (tab === 'messages') loadMsgWorkspace('sm');
-      if (tab === 'duties') loadStaffHomeTasks();
-      if (tab === 'checklist') loadChecklist();
       if (tab === 'students') openStudentPortalTab('staff');
     }
 
     async function loadStaffHome() {
       if (!session || session.kind !== 'staff') return;
       const isTeaching = session.user.profile_key === 'teaching';
-      $('staffWelcome').textContent = 'Welcome, ' + session.user.name;
-      $('staffRoleLine').textContent = 'Profile: ' + session.user.profile_name + '. Your primary duties are listed below.';
-      $('staffProfilePill').textContent = session.user.profile_name;
-      $('navStaffTimetable').style.display = isTeaching ? '' : 'none';
-      $('navStaffStudents').style.display = isTeaching ? '' : 'none';
-      $('goTtBtn').classList.toggle('hidden', !isTeaching);
-      $('staffSidebarNote').innerHTML = isTeaching
-        ? '<b>Teacher front page:</b> Your admin-assigned primary timetable is on your front page. Absences and substitution classes assigned to you appear there automatically.'
-        : 'Your User ID and password are provided by admin. Use <b>Messages</b> to message anyone in any department and assign tasks.';
+      if ($('staffWelcome')) $('staffWelcome').textContent = 'Welcome, ' + session.user.name;
+      if ($('staffRoleLine')) $('staffRoleLine').textContent = 'Profile: ' + session.user.profile_name + '. Your assigned tasks are shown below.';
+      if ($('staffProfilePill')) $('staffProfilePill').textContent = session.user.profile_name;
+      if ($('navStaffTimetable')) $('navStaffTimetable').style.display = isTeaching ? '' : 'none';
+      if ($('navStaffHome')) $('navStaffHome').style.display = '';
+      if ($('navStaffStudents')) $('navStaffStudents').style.display = isTeaching ? '' : 'none';
+      if ($('goTtBtn')) $('goTtBtn').classList.toggle('hidden', !isTeaching);
+      if ($('staffSidebarNote')) {
+        $('staffSidebarNote').innerHTML = isTeaching
+          ? '<b>Teacher timetable:</b> Your daily and weekly classes are on My Timetable. Any urgent tasks from admin appear in My Tasks.'
+          : 'Your User ID and password are provided by admin. Use <b>My Tasks</b> for urgent tasks assigned by admin and <b>Messages</b> to chat with anyone.';
+      }
 
-      $('staffProfileTable').innerHTML = [
-        ['Name', session.user.name],
-        ['Profile', session.user.profile_name],
-        ['User ID', session.user.user_id]
-      ].map(([k,v]) => `<tr><th style="width:180px;">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+      if ($('staffProfileTable')) {
+        $('staffProfileTable').innerHTML = [
+          ['Name', session.user.name],
+          ['Profile', session.user.profile_name],
+          ['User ID', session.user.user_id]
+        ].map(([k,v]) => `<tr><th style="width:180px;">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+      }
 
-      const [dutyRes, annRes] = await Promise.all([api('/api/my/duties'), api('/api/my/announcements')]);
-      const duties = dutyRes.duties || [];
-      const anns = annRes.announcements || [];
-      $('staffDutyCount').textContent = duties.length;
-      $('staffAnnCount').textContent = anns.length;
-      $('staffDutyList').innerHTML = duties.length ? duties.map((d, i) => `
-        <div class="list-item">
-          <div class="row">
-            <div>
-              <h4>${i + 1}. ${esc(d.title)}</h4>
-              <p>${esc(d.description || 'No description added.')}</p>
-            </div>
-            <span class="status s-open">Active</span>
-          </div>
-        </div>`).join('') : '<div class="empty">No primary duties assigned yet. Please contact admin.</div>';
+      try {
+        const annRes = await api('/api/my/announcements');
+        const anns = annRes.announcements || [];
+        if ($('staffAnnCount')) $('staffAnnCount').textContent = anns.length;
+        if ($('staffAnnList')) {
+          $('staffAnnList').innerHTML = anns.length ? anns.map(a => `
+            <div class="list-item">
+              <div class="row">
+                <div>
+                  ${a.office ? `<span class="status s-open" style="margin-bottom:5px;">${esc(a.office)}</span>` : ''}
+                  <h4>${esc(a.title)}</h4>
+                  <p>${esc(a.message)}</p>
+                  <div class="small muted" style="margin-top:8px;">${esc(a.created_by || 'Admin')} · ${fmt(a.created_at)}</div>
+                </div>
+                <span class="status ${a.priority === 'important' ? 's-bad' : 's-warn'}">${a.priority === 'important' ? 'Important' : 'Notice'}</span>
+              </div>
+            </div>`).join('') : '<div class="empty">No announcements right now.</div>';
+        }
+      } catch {}
 
-      $('staffAnnList').innerHTML = anns.length ? anns.map(a => `
-        <div class="list-item">
-          <div class="row">
-            <div>
-              ${a.office ? `<span class="status s-open" style="margin-bottom:5px;">${esc(a.office)}</span>` : ''}
-              <h4>${esc(a.title)}</h4>
-              <p>${esc(a.message)}</p>
-              <div class="small muted" style="margin-top:8px;">${esc(a.created_by || 'Admin')} · ${fmt(a.created_at)}</div>
-            </div>
-            <span class="status ${a.priority === 'important' ? 's-bad' : 's-warn'}">${a.priority === 'important' ? 'Important' : 'Notice'}</span>
-          </div>
-        </div>`).join('') : '<div class="empty">No announcements right now.</div>';
-
-      await Promise.all([loadChecklist(), loadMyNotes(), loadStaffHomeTasks(), loadMyTimetable(true), refreshMsgBadgeOnly()]);
+      await Promise.all([loadMyNotes(), loadStaffHomeTasks(), checkUrgentTaskNotifications(true), isTeaching ? loadMyTimetable(true) : Promise.resolve(), refreshMsgBadgeOnly()]);
     }
 
     async function loadStaffHomeTasks() {
@@ -1317,11 +1275,85 @@
         const rows = d.tasks || [];
         updateMsgBadgesFromSummary(d.summary || {});
         $('staffHomeTasksList').innerHTML = rows.length ? rows.map(t => taskCardHtml(t, 'sm', true)).join('') : '<div class="empty">No tasks assigned to you yet.</div>';
+        const open = rows.filter(t => t.status !== 'done');
+        if ($('staffTaskBadge')) $('staffTaskBadge').textContent = open.length;
+        const urgent = open.filter(t => t.priority === 'urgent' || t.priority === 'high');
+        if ($('staffUrgentCard')) {
+          $('staffUrgentCard').style.display = urgent.length ? '' : 'none';
+          if ($('staffUrgentList')) $('staffUrgentList').innerHTML = urgent.map(t => taskCardHtml(t, 'sm', true)).join('');
+        }
       } catch {}
     }
 
-    async function loadChecklist() {
+    const notifiedTaskIds = new Set();
+    let taskNotifyInitialized = false;
+    async function checkUrgentTaskNotifications(initial = false) {
       if (!session || session.kind !== 'staff') return;
+      try {
+        const d = await api('/api/tasks?box=mine');
+        const open = (d.tasks || []).filter(t => t.status !== 'done');
+        const urgent = open.filter(t => t.priority === 'urgent' || t.priority === 'high');
+        if ($('staffTaskBadge')) $('staffTaskBadge').textContent = open.length;
+        // Banner on every staff page so urgent tasks notify immediately
+        let banner = $('staffTaskAlertBanner');
+        if (!banner && $('view-staff')) {
+          const main = $('view-staff').querySelector('.content, main, .main, .view-body') || $('view-staff');
+          banner = document.createElement('div');
+          banner.id = 'staffTaskAlertBanner';
+          banner.style.marginBottom = '12px';
+          main.prepend(banner);
+        }
+        if (banner) {
+          banner.innerHTML = urgent.length ? `<div class="banner warn" style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#fef2f2; border:1px solid #fecaca; color:#991b1b;">
+            <div>⚡ <b>You have ${urgent.length} high-priority / urgent task${urgent.length > 1 ? 's' : ''} assigned${urgent.some(t=>t.priority==='urgent') ? ' (including URGENT/EXTRA)' : ''}.</b> Please check priority and respond.</div>
+            <button class="btn small" onclick="showStaffTab('home')">View My Tasks</button>
+          </div>` : '';
+        }
+        if (initial) {
+          taskNotifyInitialized = true;
+          urgent.forEach(t => notifiedTaskIds.add(t.id));
+          if (urgent.length) toast('⚡ You have ' + urgent.length + ' urgent / high-priority task(s) waiting in My Tasks.');
+          return;
+        }
+        if (taskNotifyInitialized) {
+          for (const t of urgent) {
+            if (!notifiedTaskIds.has(t.id)) {
+              notifiedTaskIds.add(t.id);
+              const lvl = t.priority === 'urgent' ? 'URGENT / EXTRA' : 'High-priority';
+              toast('⚡ ' + lvl + ' task assigned by ' + (t.created_by_name || 'Admin') + ': ' + t.title);
+            }
+          }
+        }
+        const homeVisible = $('staff-tab-home') && !$('staff-tab-home').classList.contains('hidden');
+        if (homeVisible) loadStaffHomeTasks();
+      } catch {}
+    }
+
+    function toggleTtWeekly() {
+      const w = $('ttWeeklyWrap');
+      if (!w) return;
+      w.classList.toggle('hidden');
+      if ($('ttWeekToggleBtn')) $('ttWeekToggleBtn').textContent = w.classList.contains('hidden') ? 'Show week' : 'Hide week';
+    }
+
+    function fillTtDayQuick() {
+      const day = $('ttQuickDay').value;
+      const cls = $('ttQuickClass').value.trim();
+      const subj = $('ttQuickSubject').value.trim();
+      if (!cls && !subj) { alert('Enter a class and/or subject to fill the day.'); return; }
+      document.querySelectorAll('#ttAdminGrid .tt-c').forEach(c => {
+        if (c.dataset.day === day) {
+          c.value = cls;
+          const p = c.dataset.p;
+          const sEl = document.querySelector('#ttAdminGrid .tt-s[data-day="' + day + '"][data-p="' + p + '"]');
+          if (sEl) sEl.value = subj;
+        }
+      });
+      toast('Applied to ' + day + '. Click Save Timetable to publish.');
+    }
+
+    async function loadChecklist() {
+      if (!session || session.kind !== 'staff' || !$('staffCheckBadge')) return;
       const d = await api('/api/my/today');
       const total = d.total || 0, done = d.done || 0;
       const pct = total ? Math.round((done / total) * 100) : 0;
@@ -1446,7 +1478,7 @@
                 </div>
                 <div class="form-grid" style="gap:8px;">
                   <div class="field" style="margin-bottom:6px;"><label>Due date</label><input type="date" id="${p}TaskDue" style="padding:7px 9px; font-size:12.5px;" /></div>
-                  <div class="field" style="margin-bottom:6px;"><label>Priority</label><select id="${p}TaskPriority" style="padding:7px 9px; font-size:12.5px;"><option value="normal">Normal</option><option value="high">High</option></select></div>
+                  <div class="field" style="margin-bottom:6px;"><label>Priority</label><select id="${p}TaskPriority" style="padding:7px 9px; font-size:12.5px;"><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent / Extra</option></select></div>
                 </div>
                 <label style="display:flex; align-items:center; gap:6px; font-weight:600; font-size:12px; margin-bottom:8px;"><input type="checkbox" id="${p}TaskPostMsg" checked style="width:auto;" /> Show task card in chat</label>
                 <button class="btn primary small" type="submit" style="width:100%;">Assign Task</button>
@@ -1483,6 +1515,7 @@
       try {
         const d = await api('/api/messages');
         updateMsgBadgesFromSummary(d.summary || {});
+        checkUrgentTaskNotifications(false);
         for (const p of ['sm', 'am']) {
           const st = msgState[p];
           if (st.mounted) {
@@ -1651,7 +1684,7 @@
       if (m.task) {
         taskHtml = `<div class="bubble-task">
           <div style="font-weight:700; margin-bottom:4px;">📋 Task: ${esc(m.task.title)}</div>
-          <div class="small muted" style="margin-bottom:6px;">${m.task.due_date ? 'Due: ' + esc(m.task.due_date) + ' · ' : ''}${m.task.priority === 'high' ? 'High priority' : 'Normal priority'}</div>
+          <div class="small muted" style="margin-bottom:6px;">${m.task.due_date ? 'Due: ' + esc(m.task.due_date) + ' · ' : ''}${m.task.priority === 'urgent' ? '⚡ Urgent / Extra' : (m.task.priority === 'high' ? 'High priority' : 'Normal priority')}</div>
           <div class="actions">${taskStatusBadge(m.task.status)} ${taskActionButtons(m.task, '')}</div>
         </div>`;
       }
@@ -1664,16 +1697,23 @@
       </div>`;
     }
 
+    function taskPriorityBadge(t) {
+      if (t.priority === 'urgent') return '<span class="status s-bad" style="background:#fee2e2; color:#b42318; font-weight:700;">⚡ URGENT / EXTRA</span>';
+      if (t.priority === 'high') return '<span class="status s-warn" style="font-weight:700;">HIGH PRIORITY</span>';
+      return '<span class="status s-open">Normal priority</span>';
+    }
     function taskCardHtml(t, p, simple = false) {
       const sub = simple ? '' : `<div class="small muted" style="margin-top:3px;">To: ${esc(t.assigned_to_name)} · By: ${esc(t.created_by_name)}</div>`;
-      return `<div class="list-item" style="padding:10px;">
+      const border = t.priority === 'urgent' ? 'border-left:4px solid #dc2626; background:#fff9f9;' : (t.priority === 'high' ? 'border-left:4px solid #f59e0b;' : '');
+      return `<div class="list-item" style="padding:10px; ${border}">
         <div class="row" style="align-items:center;">
-          <div style="font-weight:700; font-size:13px;">${esc(t.title)}</div>
+          <div style="font-weight:700; font-size:13.5px;">${esc(t.title)}</div>
+          ${taskPriorityBadge(t)}
           ${taskStatusBadge(t.status)}
         </div>
         ${t.details && t.details !== t.title ? `<p style="margin-top:4px; font-size:12px;">${esc(t.details)}</p>` : ''}
         ${sub}
-        <div class="small muted" style="margin-top:5px;">${t.due_date ? 'Due ' + esc(t.due_date) + ' · ' : ''}${t.priority === 'high' ? '<b style="color:var(--bad);">High priority</b>' : 'Normal priority'}</div>
+        <div class="small muted" style="margin-top:5px;">${t.due_date ? 'Due ' + esc(t.due_date) : ''} ${t.priority === 'urgent' || t.priority === 'high' ? '· Assigned by ' + esc(t.created_by_name || 'Admin') : ''}</div>
         <div class="actions" style="margin-top:6px;">${taskActionButtons(t, p)}</div>
       </div>`;
     }
@@ -1791,8 +1831,8 @@
         if (!d.is_teaching) return;
 
         const isToday = d.date === d.today;
-        $('ttFrontTitle').textContent = (isToday ? "Today's Timetable" : 'Timetable — ' + d.date) + ' (' + d.day_name + ')';
-        $('ttFrontSub').textContent = `${session.user.name} · Primary timetable assigned by Admin / ACO / VP / Principal`;
+        $('ttFrontTitle').textContent = (isToday ? "Today's Classes" : 'Classes — ' + d.date) + ' (' + d.day_name + ')';
+        $('ttFrontSub').textContent = `${session.user.name} · ${d.regular_count} regular class(es)`;
 
         // Count active teaching commitments today
         const teachingSlots = (d.slots || []).filter(s => (s.regular && !s.sub_out) || s.sub_in).length;
@@ -1809,42 +1849,29 @@
         }
 
         $('ttDayBody').innerHTML = (d.slots || []).map(s => {
-          let regHtml = s.regular
-            ? `<b>${esc(s.regular.class_name || 'Class')}</b> · ${esc(s.regular.subject || '-')}${s.regular.room ? `<div class="small muted">Room: ${esc(s.regular.room)}</div>` : ''}`
-            : '<span class="muted">Free period</span>';
-
-          let todayHtml = '';
+          const cls = s.sub_in ? (s.sub_in.class_name || (s.regular && s.regular.class_name) || 'Class') : (s.regular ? s.regular.class_name : '');
+          const subj = s.sub_in ? (s.sub_in.subject || (s.regular && s.regular.subject) || '') : (s.regular ? s.regular.subject : '');
+          const room = s.sub_in ? (s.sub_in.room || (s.regular && s.regular.room) || '') : (s.regular ? s.regular.room : '');
+          let statusHtml = '<span class="status s-open">Free period</span>';
           if (s.sub_in) {
-            const sub = s.sub_in;
-            const done = sub.status === 'done';
-            todayHtml = `<div class="tt-sub-in">
-              <div style="font-weight:700; color:#13724a; margin-bottom:4px;">SUBSTITUTION — Covering for ${esc(sub.absent_teacher_name)}</div>
-              <div><b>${esc(sub.class_name || s.regular?.class_name || 'Class')}</b> · ${esc(sub.subject || s.regular?.subject || '')}${sub.room ? ' · Room ' + esc(sub.room) : ''}</div>
-              <div class="actions" style="margin-top:6px;">
-                <span class="status ${done ? 's-done' : 's-warn'}">${done ? 'Completed' : 'Assigned to you'}</span>
-                ${!done ? `<button class="btn tiny good" onclick="markSubDone(${sub.id})">Mark substitution done</button>` : ''}
-              </div>
-            </div>`;
+            const done = s.sub_in.status === 'done';
+            statusHtml = `<span class="status ${done ? 's-done' : 's-warn'}">${done ? 'Substitution done' : 'Substitution assigned'}</span> ${!done ? `<button class="btn tiny good" onclick="markSubDone(${s.sub_in.id})">Mark done</button>` : ''}`;
           } else if (s.sub_out) {
-            const so = s.sub_out;
-            const cancelled = so.status === 'cancelled';
-            todayHtml = `<div class="tt-sub-out">
-              <div style="font-weight:700; color:#8a5800;">${cancelled ? 'Substitution cancelled' : 'Covered by ' + esc(so.substitute_name)}</div>
-              <div class="small muted" style="margin-top:3px;">${d.absent_today ? 'You are absent' : 'Absence cover'} · Status: ${esc(so.status)}</div>
-            </div>`;
-          } else if (d.absent_today && s.regular) {
-            todayHtml = `<div class="tt-sub-out"><span class="status s-bad">Uncovered — you are absent</span><div class="small muted" style="margin-top:4px;">Admin will assign a substitute for remaining slots.</div></div>`;
+            statusHtml = '<span class="status s-warn">Covered by ' + esc(s.sub_out.substitute_name) + '</span>';
           } else if (s.regular) {
-            todayHtml = `<div class="tt-cell-box"><span class="status s-done">Regular class</span> <span class="small muted" style="margin-left:4px;">${esc(s.start_time)}–${esc(s.end_time)}</span></div>`;
-          } else {
-            todayHtml = '<span class="muted small">No class scheduled</span>';
+            statusHtml = '<span class="status s-done">My class</span>';
           }
-
-          return `<tr>
-            <td style="text-align:left;"><b>${esc(s.label)}</b><div class="small muted">${esc(s.start_time)} – ${esc(s.end_time)}</div></td>
-            <td style="text-align:left;">${regHtml}</td>
-            <td style="text-align:left;">${todayHtml}</td>
-          </tr>`;
+          const extraNote = s.sub_in ? '<div class="small" style="color:#13724a; margin-top:3px;">Covering for ' + esc(s.sub_in.absent_teacher_name) + '</div>' : '';
+          return `<div class="list-item" style="padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; ${s.sub_in ? 'background:#f0fdf4; border-left:4px solid #16a34a;' : ''}">
+            <div style="min-width:150px;">
+              <div style="font-weight:700; color:#0f2a4a;">${esc(s.label)}</div>
+              <div class="small muted">${esc(s.start_time)} – ${esc(s.end_time)}</div>
+            </div>
+            <div style="flex:1; min-width:180px;">
+              ${cls ? `<div style="font-size:15px; font-weight:700;">${esc(cls)} ${subj ? '· ' + esc(subj) : ''}</div>${room ? '<div class="small muted">Room: ' + esc(room) + '</div>' : ''}${extraNote}` : '<span class="muted">Free period — no class</span>'}
+            </div>
+            <div class="actions">${statusHtml}</div>
+          </div>`;
         }).join('');
 
         // Weekly primary timetable grid
@@ -1909,10 +1936,10 @@
             <td style="text-align:left;"><b>${esc(p.label)}</b><div class="small muted">${esc(p.start_time)}–${esc(p.end_time)}</div></td>
             ${(d.days || []).map(day => {
               const r = byKey[day + '_' + p.period_no] || {};
-              return `<td style="min-width:115px;">
-                <input class="tt-in tt-c" data-day="${day}" data-p="${p.period_no}" value="${esc(r.class_name || '')}" placeholder="Class" />
-                <input class="tt-in tt-s" data-day="${day}" data-p="${p.period_no}" value="${esc(r.subject || '')}" placeholder="Subject" />
-                <input class="tt-in tt-r" data-day="${day}" data-p="${p.period_no}" value="${esc(r.room || '')}" placeholder="Room" />
+              return `<td style="min-width:120px;">
+                <input class="tt-in tt-c" data-day="${day}" data-p="${p.period_no}" value="${esc(r.class_name || '')}" placeholder="Class" title="Class e.g. 6-A" />
+                <input class="tt-in tt-s" data-day="${day}" data-p="${p.period_no}" value="${esc(r.subject || '')}" placeholder="Subject" title="Subject e.g. Maths" />
+                <input class="tt-in tt-r" data-day="${day}" data-p="${p.period_no}" value="${esc(r.room || '')}" placeholder="Room (optional)" style="opacity:.8;" />
               </td>`;
             }).join('')}
           </tr>`).join('')}</tbody>
@@ -2149,7 +2176,7 @@
       const el = $('admin-tab-' + tab);
       if (el) el.classList.remove('hidden');
       if (tab === 'staff') loadStaffList();
-      if (tab === 'duties') loadDuties();
+      if (tab === 'duties') showAdminTab('overview');
       if (tab === 'announcements') loadAnnouncements();
       if (tab === 'notes') loadAdminNotes();
       if (tab === 'timetable') loadAdminTimetable();
@@ -2164,9 +2191,8 @@
     }
 
     async function loadAdminAll() {
-      if (!$('dutyProfile').value && profiles[0]) $('dutyProfile').value = profiles[0].key;
       await Promise.all([
-        loadOverview(), loadStaffList(), loadDuties(), loadAnnouncements(), loadAdminNotes(),
+        loadOverview(), loadStaffList(), loadAnnouncements(), loadAdminNotes(),
         api('/api/admin/timetable').then(d => ensureTeacherSelects(d.teachers || [])).catch(() => {}),
         refreshMsgBadgeOnly()
       ]);
@@ -2181,30 +2207,24 @@
           api('/api/admin/leadership').catch(() => null)
         ]);
         $('sumStaff').textContent = d.totals.staff || 0;
-        $('sumDuties').textContent = d.totals.duties || 0;
         $('sumTasks').textContent = d.totals.openTasks || 0;
         $('sumAbsences').textContent = d.totals.absencesToday || 0;
         $('sumSubs').textContent = d.totals.subsToday || 0;
         $('sumNotes').textContent = d.totals.openNotes || 0;
         $('adminStaffCount').textContent = d.totals.staff || 0;
-        $('adminDutyCount').textContent = d.totals.duties || 0;
         $('adminAnnCount').textContent = d.totals.announcements || 0;
         $('adminNoteCount').textContent = d.totals.openNotes || 0;
         if ($('adminSubBadge') && (sub && sub.date === todayStr())) $('adminSubBadge').textContent = d.totals.subsToday || 0;
 
-        const dutyByKey = {};
-        (d.duties || []).forEach(x => { dutyByKey[x.key] = x.active_duties || 0; });
         $('overviewBody').innerHTML = (d.staff || []).map(r => `
           <tr>
             <td><b>${esc(r.display_name)}</b></td>
             <td>${r.active_staff || 0}</td>
-            <td>${dutyByKey[r.key] || 0}</td>
             <td class="actions">
               <button class="btn small" onclick="jumpToStaff('${r.key}')">Staff</button>
-              <button class="btn small" onclick="jumpToDuties('${r.key}')">Duties</button>
               ${r.key === 'teaching' ? `<button class="btn small" onclick="showAdminTab('timetable')">Timetable</button>` : ''}
             </td>
-          </tr>`).join('') || '<tr><td colspan="4" class="empty">No data.</td></tr>';
+          </tr>`).join('') || '<tr><td colspan="3" class="empty">No data.</td></tr>';
 
         if (sub) {
           const abs = sub.teachers.filter(t => t.absent);
@@ -2230,7 +2250,7 @@
     }
 
     function jumpToStaff(key) { $('staffFilter').value = key; showAdminTab('staff'); }
-    function jumpToDuties(key) { $('dutyProfile').value = key; showAdminTab('duties'); loadDuties(); }
+    function jumpToDuties() {}
 
     // ---------- Leadership (ACO / VP / Principal / Admin) ----------
     async function loadLeadership() {
@@ -2411,6 +2431,7 @@
     }
 
     async function loadDuties() {
+      if (!$('dutyProfile')) return;
       const key = $('dutyProfile').value || (profiles[0] && profiles[0].key);
       if (!key) return;
       const p = profiles.find(x => x.key === key);

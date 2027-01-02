@@ -472,7 +472,7 @@ function getDirectory(session) {
 
 function getTasksFor(session, box = 'all', convPerson = null) {
   const me = getActorInfo(session);
-  let rows = db.prepare(`SELECT * FROM tasks ORDER BY CASE status WHEN 'done' THEN 1 ELSE 0 END, CASE priority WHEN 'high' THEN 0 ELSE 1 END, COALESCE(NULLIF(due_date,''),'9999-12-31'), id DESC LIMIT 400`).all();
+  let rows = db.prepare(`SELECT * FROM tasks ORDER BY CASE status WHEN 'done' THEN 1 ELSE 0 END, CASE priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END, COALESCE(NULLIF(due_date,''),'9999-12-31'), id DESC LIMIT 400`).all();
   if (convPerson) {
     rows = rows.filter(t =>
       ((t.created_by_kind === me.kind && t.created_by_id === me.id) && (t.assigned_to_kind === convPerson.kind && t.assigned_to_id === convPerson.id)) ||
@@ -499,15 +499,16 @@ function taskSummaryFor(session) {
   const unread = db.prepare('SELECT COUNT(*) as c FROM messages WHERE to_kind=? AND to_id=? AND read_at IS NULL').get(me.kind, me.id).c;
   const myOpen = db.prepare("SELECT COUNT(*) as c FROM tasks WHERE assigned_to_kind=? AND assigned_to_id=? AND status!='done'").get(me.kind, me.id).c;
   const sentOpen = db.prepare("SELECT COUNT(*) as c FROM tasks WHERE created_by_kind=? AND created_by_id=? AND status!='done'").get(me.kind, me.id).c;
+  const myUrgent = db.prepare("SELECT COUNT(*) as c FROM tasks WHERE assigned_to_kind=? AND assigned_to_id=? AND status!='done' AND priority IN ('urgent','high')").get(me.kind, me.id).c;
   const today = todayLocal();
   const doneToday = db.prepare("SELECT COUNT(*) as c FROM tasks WHERE assigned_to_kind=? AND assigned_to_id=? AND status='done' AND substr(COALESCE(completed_at, updated_at),1,10)=?").get(me.kind, me.id, today).c;
-  return { unread, myOpen, sentOpen, doneToday };
+  return { unread, myOpen, sentOpen, doneToday, myUrgent };
 }
 
 function createTaskRecord(creator, target, data) {
   const title = String(data.title || '').trim();
   if (!title) throw new Error('Task title is required.');
-  const priority = data.priority === 'high' ? 'high' : 'normal';
+  const priority = (data.priority === 'urgent' || data.urgent === true) ? 'urgent' : (data.priority === 'high' ? 'high' : 'normal');
   const dueDate = String(data.due_date || '').trim();
   const details = String(data.details || '').trim().slice(0, 2000);
   const info = db.prepare(`INSERT INTO tasks (title,details,due_date,priority,status,created_by_kind,created_by_id,created_by_name,assigned_to_kind,assigned_to_id,assigned_to_name,assigned_to_dept)
@@ -949,7 +950,7 @@ async function handleApi(req, res, url) {
         const mInfo = db.prepare(`INSERT INTO messages (from_kind,from_id,from_name,from_dept,to_kind,to_id,to_name,to_dept,body,task_id)
           VALUES (?,?,?,?,?,?,?,?,?,?)`)
           .run(me.kind, me.id, me.name, me.dept_name, target.kind, target.id, target.name, target.dept_name,
-               `[Task assigned] ${t.title}${t.due_date ? ' (Due: ' + t.due_date + ')' : ''}`, t.id);
+               `${t.priority === 'urgent' ? '⚡ URGENT / EXTRA TASK' : '[Task assigned]'}: ${t.title}${t.due_date ? ' (Due: ' + t.due_date + ')' : ''}`, t.id);
         db.prepare('UPDATE tasks SET message_id=? WHERE id=?').run(Number(mInfo.lastInsertRowid), t.id);
       }
       broadcastUpdate('messages');
